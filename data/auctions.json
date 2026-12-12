@@ -1,0 +1,539 @@
+{
+  "campaigns": [
+    {
+      "id": "mokila-v",
+      "issuer": "HMDA",
+      "published": "2026-11-21",
+      "defaults": {
+        "locality": "Mokila",
+        "land_class": "residential",
+        "tenure": "Sale of land",
+        "start": "2026-12-15",
+        "end": "2026-12-15",
+        "deadline": "2026-12-14",
+        "area_unit": "sq_yd",
+        "source": "https://www.hmda.gov.in/wp-content/uploads/2020/07/Mokila-Brochure-December-2026.pdf#page=15",
+        "participation": "https://www.mstcecommerce.com/auctionhome/property/",
+        "checked": "2026-12-12",
+        "position": [
+          17.4398,
+          78.211
+        ],
+        "advertised_count": 61,
+        "terms": {
+          "basis": "sq_yd",
+          "reserve": 55000,
+          "step": 1000,
+          "deposit": 500000,
+          "registration_fee": 1180,
+          "deposit_treatment": "final_credit",
+          "first_percent": 25,
+          "first_day": 7,
+          "final_day": 60
+        },
+        "notes": "The EMD is credited against the final payment. The first installment is 25% within seven working days of the offer letter. For planning, the cash worksheet uses day 7 and day 60 as payment offsets. The auction has morning and afternoon sessions. Confirm the exact MSTC cutoff and session if this lot has a date only."
+      },
+      "lots": [
+        {"id":"mokila-v-273","parcel_id":"mokila-273","title":"Plot 273","area":400,"start":"2026-12-15T11:00:00+05:30","end":"2026-12-15T14:00:00+05:30"},
+        {"id":"mokila-v-284","parcel_id":"mokila-284","title":"Plot 284","area":300,"start":"2026-12-15T11:00:00+05:30","end":"2026-12-15T14:00:00+05:30"},
+        {"id":"mokila-v-293","parcel_id":"mokila-293","title":"Plot 293","area":333,"start":"2026-12-15T11:00:00+05:30","end":"2026-12-15T14:00:00+05:30"},
+        {"id":"mokila-v-302","parcel_id":"mokila-302","title":"Plot 302","area":333,"start":"2026-12-15T11:00:00+05:30","end":"2026-12-15T14:00:00+05:30"},
+        {"id":"mokila-v-311","parcel_id":"mokila-311","title":"Plot 311","area":300,"start":"2026-12-15T11:00:00+05:30","end":"2026-12-15T14:00:00+05:30"},
+        {"id":"mokila-v-312","parcel_id":"mokila-312","title":"Plot 312","area":300,"start":"2026-12-15T11:00:00+05:30","end":"2026-12-15T14:00:00+05:30"},
+        {"id":"mokila-v-322","parcel_id":"mokila-322","title":"Plot 322","area":400,"start":"2026-12-15T11:00:00+05:30","end":"2026-12-15T14:00:00+05:30"},
+        {"id":"mokila-v-323","parcel_id":"mokila-323","title":"Plot 323","area":400,"start":"2026-12-15T11:00:00+05:30","end":"2026-12-15T14:00:00+05:30"},
+        {"id":"mokila-v-325","parcel_id":"mokila-325","title":"Plot 325","area":333},
+        {"id":"mokila-v-335","parcel_id":"mokila-335","title":"Plot 335","area":300,"start":"2026-12-15T11:00:00+05:30","end":"2026-12-15T14:00:00+05:30"},
+        {"id":"mokila-v-336","parcel_id":"mokila-336","title":"Plot 336","area":300,"start":"2026-12-15T11:00:00+05:30","end":"2026-12-15T14:00:00+05:30"},
+        {"id":"mokila-v-344","parcel_id":"mokila-344","title":"Plot 344","area":367,"start":"2026-12-15T11:00:00+05:30","end":"2026-12-15T14:00:00+05:30"},
+        {"id":"mokila-v-352","parcel_id":"mokila-352","title":"Plot 352","area":375,"start":"2026-12-15T11:00:00+05:30","end":"2026-12-15T14:00:00+05:30"},
+        {"id":"mokila-v-358","parcel_id":"mokila-358","title":"Plot 358","area":375,"start":"2026-12-15T11:00:00+05:30","end":"2026-12-15T14:00:00+05:30"},
+        {"id":"mokila-v-359","parcel_id":"mokila-359","title":"Plot 359","area":375,"start":"2026-12-15T11:00:00+05:30","end":"2026-12-15T14:00:00+05:30"},
+        {"id":"mokila-v-361","parcel_id":"mokila-361","title":"Plot 361","area":375,"start":"2026-12-15T11:00:00+05:30","end":"2026-12-15T14:00:00+05:30"},
+        {"id":"mokila-v-362","parcel_id":"mokila-362","title":"Plot 362","area":375,"start":"2026-12-15T11:00:00+05:30","end":"2026-12-15T14:00:00+05:30"},
+        {"id":"mokila-v-366","parcel_id":"mokila-366","title":"Plot 366","area":375,"start":"2026-12-15T11:00:00+05:30","end":"2026-12-15T14:00:00+05:30"},
+        {"id":"mokila-v-367","parcel_id":"mokila-367","title":"Plot 367","area":375,"start":"2026-12-15T11:00:00+05:30","end":"2026-12-15T14:00:00+05:30"},
+        {"id":"mokila-v-368","parcel_id":"mokila-368","title":"Plot 368","area":375,"start":"2026-12-15T11:00:00+05:30","end":"2026-12-15T14:00:00+05:30"},
+        {"id":"mokila-v-369","parcel_id":"mokila-369","title":"Plot 369","area":375,"start":"2026-12-15T11:00:00+05:30","end":"2026-12-15T14:00:00+05:30"},
+        {"id":"mokila-v-370","parcel_id":"mokila-370","title":"Plot 370","area":375,"start":"2026-12-15T11:00:00+05:30","end":"2026-12-15T14:00:00+05:30"},
+        {"id":"mokila-v-509","parcel_id":"mokila-509","title":"Plot 509","area":300},
+        {"id":"mokila-v-510","parcel_id":"mokila-510","title":"Plot 510","area":300},
+        {"id":"mokila-v-515","parcel_id":"mokila-515","title":"Plot 515","area":400},
+        {"id":"mokila-v-516","parcel_id":"mokila-516","title":"Plot 516","area":400},
+        {"id":"mokila-v-521","parcel_id":"mokila-521","title":"Plot 521","area":300},
+        {"id":"mokila-v-522","parcel_id":"mokila-522","title":"Plot 522","area":300},
+        {"id":"mokila-v-525","parcel_id":"mokila-525","title":"Plot 525","area":300},
+        {"id":"mokila-v-526","parcel_id":"mokila-526","title":"Plot 526","area":300},
+        {"id":"mokila-v-527","parcel_id":"mokila-527","title":"Plot 527","area":300},
+        {"id":"mokila-v-538","parcel_id":"mokila-538","title":"Plot 538","area":300},
+        {"id":"mokila-v-539","parcel_id":"mokila-539","title":"Plot 539","area":300},
+        {"id":"mokila-v-540","parcel_id":"mokila-540","title":"Plot 540","area":300},
+        {"id":"mokila-v-553","parcel_id":"mokila-553","title":"Plot 553","area":375},
+        {"id":"mokila-v-555","parcel_id":"mokila-555","title":"Plot 555","area":375},
+        {"id":"mokila-v-556","parcel_id":"mokila-556","title":"Plot 556","area":375},
+        {"id":"mokila-v-609","parcel_id":"mokila-609","title":"Plot 609","area":400},
+        {"id":"mokila-v-610","parcel_id":"mokila-610","title":"Plot 610","area":300},
+        {"id":"mokila-v-611","parcel_id":"mokila-611","title":"Plot 611","area":300},
+        {"id":"mokila-v-625","parcel_id":"mokila-625","title":"Plot 625","area":400},
+        {"id":"mokila-v-643","parcel_id":"mokila-643","title":"Plot 643","area":500},
+        {"id":"mokila-v-652","parcel_id":"mokila-652","title":"Plot 652","area":500},
+        {"id":"mokila-v-665","parcel_id":"mokila-665","title":"Plot 665","area":375},
+        {"id":"mokila-v-666","parcel_id":"mokila-666","title":"Plot 666","area":375},
+        {"id":"mokila-v-667","parcel_id":"mokila-667","title":"Plot 667","area":375},
+        {"id":"mokila-v-671","parcel_id":"mokila-671","title":"Plot 671","area":300},
+        {"id":"mokila-v-673","parcel_id":"mokila-673","title":"Plot 673","area":300},
+        {"id":"mokila-v-674","parcel_id":"mokila-674","title":"Plot 674","area":300},
+        {"id":"mokila-v-697","parcel_id":"mokila-697","title":"Plot 697","area":400},
+        {"id":"mokila-v-719","parcel_id":"mokila-719","title":"Plot 719","area":367},
+        {"id":"mokila-v-734","parcel_id":"mokila-734","title":"Plot 734","area":367},
+        {"id":"mokila-v-776","parcel_id":"mokila-776","title":"Plot 776","area":333},
+        {"id":"mokila-v-777","parcel_id":"mokila-777","title":"Plot 777","area":367},
+        {"id":"mokila-v-794","parcel_id":"mokila-794","title":"Plot 794","area":367},
+        {"id":"mokila-v-805","parcel_id":"mokila-805","title":"Plot 805","area":300},
+        {"id":"mokila-v-806","parcel_id":"mokila-806","title":"Plot 806","area":400},
+        {"id":"mokila-v-807","parcel_id":"mokila-807","title":"Plot 807","area":300},
+        {"id":"mokila-v-813","parcel_id":"mokila-813","title":"Plot 813","area":300},
+        {"id":"mokila-v-814","parcel_id":"mokila-814","title":"Plot 814","area":300},
+        {"id":"mokila-v-815","parcel_id":"mokila-815","title":"Plot 815","area":400}
+      ]
+    },
+    {
+      "id": "shabad-iii",
+      "issuer": "HMDA",
+      "published": "2026-11-21",
+      "defaults": {
+        "locality": "Shabad",
+        "land_class": "residential",
+        "tenure": "Sale of land",
+        "start": "2026-12-16",
+        "end": "2026-12-16",
+        "deadline": "2026-12-15",
+        "area_unit": "sq_yd",
+        "source": "https://www.hmda.gov.in/wp-content/uploads/2020/07/Shabad-Brochure-December-2026.pdf#page=11",
+        "participation": "https://www.mstcecommerce.com/auctionhome/property/",
+        "checked": "2026-12-12",
+        "position": [
+          17.1724,
+          78.1615
+        ],
+        "advertised_count": 35,
+        "terms": {
+          "basis": "sq_yd",
+          "reserve": 25000,
+          "step": 1000,
+          "deposit": 200000,
+          "registration_fee": 1180,
+          "deposit_treatment": "final_credit",
+          "first_percent": 25,
+          "first_day": 7,
+          "final_day": 60
+        },
+        "notes": "Official plot schedule covers 35 plots. The EMD is credited against the final payment. Check the exact auction session and EMD cutoff with MSTC."
+      },
+      "lots": [
+        {"id":"shabad-iii-659","parcel_id":"shabad-659","title":"Plot 659","area":300},
+        {"id":"shabad-iii-660","parcel_id":"shabad-660","title":"Plot 660","area":300},
+        {"id":"shabad-iii-661","parcel_id":"shabad-661","title":"Plot 661","area":300},
+        {"id":"shabad-iii-662","parcel_id":"shabad-662","title":"Plot 662","area":300},
+        {"id":"shabad-iii-663","parcel_id":"shabad-663","title":"Plot 663","area":300},
+        {"id":"shabad-iii-664","parcel_id":"shabad-664","title":"Plot 664","area":300},
+        {"id":"shabad-iii-665","parcel_id":"shabad-665","title":"Plot 665","area":300},
+        {"id":"shabad-iii-666","parcel_id":"shabad-666","title":"Plot 666","area":300},
+        {"id":"shabad-iii-667","parcel_id":"shabad-667","title":"Plot 667","area":300},
+        {"id":"shabad-iii-668","parcel_id":"shabad-668","title":"Plot 668","area":300},
+        {"id":"shabad-iii-669","parcel_id":"shabad-669","title":"Plot 669","area":300},
+        {"id":"shabad-iii-670","parcel_id":"shabad-670","title":"Plot 670","area":300},
+        {"id":"shabad-iii-671","parcel_id":"shabad-671","title":"Plot 671","area":300},
+        {"id":"shabad-iii-672","parcel_id":"shabad-672","title":"Plot 672","area":300},
+        {"id":"shabad-iii-673","parcel_id":"shabad-673","title":"Plot 673","area":300},
+        {"id":"shabad-iii-674","parcel_id":"shabad-674","title":"Plot 674","area":300},
+        {"id":"shabad-iii-675","parcel_id":"shabad-675","title":"Plot 675","area":300},
+        {"id":"shabad-iii-676","parcel_id":"shabad-676","title":"Plot 676","area":300},
+        {"id":"shabad-iii-677","parcel_id":"shabad-677","title":"Plot 677","area":300},
+        {"id":"shabad-iii-678","parcel_id":"shabad-678","title":"Plot 678","area":300},
+        {"id":"shabad-iii-679","parcel_id":"shabad-679","title":"Plot 679","area":300},
+        {"id":"shabad-iii-680","parcel_id":"shabad-680","title":"Plot 680","area":300},
+        {"id":"shabad-iii-681","parcel_id":"shabad-681","title":"Plot 681","area":300},
+        {"id":"shabad-iii-682","parcel_id":"shabad-682","title":"Plot 682","area":300},
+        {"id":"shabad-iii-683","parcel_id":"shabad-683","title":"Plot 683","area":300},
+        {"id":"shabad-iii-684","parcel_id":"shabad-684","title":"Plot 684","area":300},
+        {"id":"shabad-iii-781","parcel_id":"shabad-781","title":"Plot 781","area":300},
+        {"id":"shabad-iii-782","parcel_id":"shabad-782","title":"Plot 782","area":300},
+        {"id":"shabad-iii-783","parcel_id":"shabad-783","title":"Plot 783","area":300},
+        {"id":"shabad-iii-784","parcel_id":"shabad-784","title":"Plot 784","area":300},
+        {"id":"shabad-iii-785","parcel_id":"shabad-785","title":"Plot 785","area":300},
+        {"id":"shabad-iii-803","parcel_id":"shabad-803","title":"Plot 803","area":300},
+        {"id":"shabad-iii-804","parcel_id":"shabad-804","title":"Plot 804","area":300},
+        {"id":"shabad-iii-805","parcel_id":"shabad-805","title":"Plot 805","area":300},
+        {"id":"shabad-iii-806","parcel_id":"shabad-806","title":"Plot 806","area":300}
+      ]
+    },
+    {
+      "id": "turkayamjal-iii",
+      "issuer": "HMDA",
+      "published": "2026-11-21",
+      "defaults": {
+        "locality": "Turkayamjal",
+        "land_class": "residential",
+        "tenure": "Sale of land",
+        "start": "2026-12-19T11:00:00+05:30",
+        "end": "2026-12-19T14:00:00+05:30",
+        "deadline": "2026-12-18",
+        "area_unit": "sq_yd",
+        "source": "https://www.hmda.gov.in/wp-content/uploads/2020/07/Turkayamjal-Brochure-December-2026.pdf#page=12",
+        "participation": "https://www.mstcecommerce.com/auctionhome/property/",
+        "checked": "2026-12-12",
+        "position": [
+          17.2599,
+          78.585
+        ],
+        "advertised_count": 11,
+        "terms": {
+          "basis": "sq_yd",
+          "reserve": 50000,
+          "step": 1000,
+          "deposit": 300000,
+          "registration_fee": 1180,
+          "deposit_treatment": "final_credit",
+          "first_percent": 25,
+          "first_day": 7,
+          "final_day": 60
+        },
+        "notes": "Reviewed official lot and schedule. Confirm the exact bidding session and portal cutoff with the issuer."
+      },
+      "lots": [
+        {"id":"turkayamjal-iii-7","parcel_id":"turkayamjal-7","title":"Plot 7","area":615},
+        {"id":"turkayamjal-iii-11","parcel_id":"turkayamjal-11","title":"Plot 11","area":1146},
+        {"id":"turkayamjal-iii-14","parcel_id":"turkayamjal-14","title":"Plot 14","area":940},
+        {"id":"turkayamjal-iii-15","parcel_id":"turkayamjal-15","title":"Plot 15","area":898},
+        {"id":"turkayamjal-iii-19","parcel_id":"turkayamjal-19","title":"Plot 19","area":828},
+        {"id":"turkayamjal-iii-20","parcel_id":"turkayamjal-20","title":"Plot 20","area":714},
+        {"id":"turkayamjal-iii-23","parcel_id":"turkayamjal-23","title":"Plot 23","area":600},
+        {"id":"turkayamjal-iii-28","parcel_id":"turkayamjal-28","title":"Plot 28","area":690},
+        {"id":"turkayamjal-iii-29","parcel_id":"turkayamjal-29","title":"Plot 29","area":740},
+        {"id":"turkayamjal-iii-33","parcel_id":"turkayamjal-33","title":"Plot 33","area":733},
+        {"id":"turkayamjal-iii-34","parcel_id":"turkayamjal-34","title":"Plot 34","area":770}
+      ]
+    },
+    {
+      "id": "khanamet-dec",
+      "issuer": "HMDA",
+      "published": "2026-11-21",
+      "defaults": {
+        "locality": "Khanamet",
+        "land_class": "mixed-use",
+        "tenure": "Sale of land",
+        "start": "2026-12-14T11:00:00+05:30",
+        "end": "2026-12-14T14:00:00+05:30",
+        "deadline": "2026-12-11",
+        "area_unit": "sq_yd",
+        "source": "https://www.hmda.gov.in/wp-content/uploads/2020/07/Khanamet-Brochure-December-2026.pdf#page=8",
+        "participation": "https://www.mstcecommerce.com/auctionhome/property/",
+        "checked": "2026-12-12",
+        "position": null,
+        "advertised_count": 2,
+        "terms": {
+          "basis": "acre",
+          "reserve": 990000000,
+          "step": 2500000,
+          "deposit": 50000000,
+          "registration_fee": 1180
+        },
+        "notes": "The brochure quotes reserve per acre and shows extent in square yards and acres–guntas. Confirm the exact biddable extent and reported encroachment in the brochure."
+      },
+      "lots": [
+        {"id":"khanamet-dec-bit-1","parcel_id":"khanamet-bit-1","title":"Survey 41/14 · Bit 1","area":2585},
+        {"id":"khanamet-dec-bit-2","parcel_id":"khanamet-bit-2","title":"Survey 41/14 · Bit 2","area":9657,"notes":"The brochure flags an encroached strip of about 2,761 sq yd. Confirm the exact biddable extent and the site conditions before participating."}
+      ]
+    },
+    {
+      "id": "kistareddypet-dec",
+      "issuer": "HMDA",
+      "published": "2026-11-21",
+      "defaults": {
+        "locality": "Kistareddypet",
+        "land_class": "unclassified",
+        "tenure": "Sale of land",
+        "start": "2026-12-21T11:00:00+05:30",
+        "end": "2026-12-21T14:00:00+05:30",
+        "deadline": "2026-12-19",
+        "area_unit": "sq_yd",
+        "source": "https://www.hmda.gov.in/wp-content/uploads/2020/07/Stray-Bits-Brochure-December-2026.pdf",
+        "participation": "https://www.mstcecommerce.com/auctionhome/property/",
+        "checked": "2026-12-12",
+        "position": null,
+        "advertised_count": 1,
+        "terms": {
+          "basis": "sq_yd",
+          "reserve": 22000,
+          "step": 1000,
+          "deposit": 300000,
+          "registration_fee": 1180,
+          "deposit_treatment": "final_credit",
+          "first_percent": 25,
+          "first_day": 7,
+          "final_day": 60
+        },
+        "notes": "Reviewed official lot and schedule. Confirm the exact bidding session and portal cutoff with the issuer."
+      },
+      "lots": [
+        {"id":"kistareddypet-dec-177","parcel_id":"kista-177","title":"Survey 177 · stray bit","area":1452,"reoffered_from":"kista-nov-177"}
+      ]
+    },
+    {
+      "id": "kistareddypet-nov",
+      "issuer": "HMDA",
+      "published": "2026-10-24",
+      "defaults": {
+        "deadline": null,
+        "position": null,
+        "checked": "2026-12-12",
+        "area": 1452,
+        "area_unit": "sq_yd",
+        "tenure": "See notice",
+        "notes": "Historical source evidence. Sale completion remains unverified.",
+        "terms": {
+          "basis": "sq_yd",
+          "reserve": 30000,
+          "step": 1000,
+          "deposit": 2000000
+        },
+        "id": "kista-nov-177",
+        "parcel_id": "kista-177",
+        "title": "Survey 177 · November offer",
+        "locality": "Kistareddypet",
+        "land_class": "unclassified",
+        "start": "2026-11-12",
+        "end": "2026-11-12",
+        "source": "https://www.mstcecommerce.com/auctionhome/mstc/auction_detailed_report_pdf.jsp?auc=611428#page=10"
+      },
+      "lots": [
+        {}
+      ]
+    },
+    {
+      "id": "kphb-june-25",
+      "issuer": "TG Housing Board",
+      "published": "2025-06-03",
+      "defaults": {
+        "deadline": null,
+        "position": null,
+        "checked": "2026-12-12",
+        "area": 151.92,
+        "area_unit": "sq_yd",
+        "tenure": "See notice",
+        "notes": "Historical source evidence. Sale completion remains unverified.",
+        "terms": {
+          "basis": "sq_yd",
+          "reserve": 150000
+        },
+        "id": "kphb-vii-22",
+        "parcel_id": "kphb-vii-22",
+        "title": "Phase VII · Plot 22",
+        "locality": "Kukatpally Housing Board",
+        "land_class": "commercial",
+        "start": "2025-06-11",
+        "end": "2025-06-11",
+        "source": "https://chronicleclub.in/storage/uploads/1748929465-deccan-chronicle-3-june-2025.pdf#page=5"
+      },
+      "lots": [
+        {}
+      ]
+    },
+    {
+      "id": "raidurg-aug26",
+      "issuer": "TGIIC",
+      "published": "2026-08-01",
+      "defaults": {
+        "deadline": null,
+        "position": null,
+        "checked": "2026-12-12",
+        "area": 5.25,
+        "area_unit": "acre",
+        "tenure": "See notice",
+        "notes": "MSTC links the issuer’s land-auction portal. The attached result report identifies this offer and the reported bid; confirm the lot notice for the historical terms.",
+        "terms": {
+          "basis": "acre",
+          "reserve": 1750000000,
+          "step": 10000000,
+          "deposit": 100000000
+        },
+        "id": "raidurg-p1-aug26",
+        "parcel_id": "raidurg-p1",
+        "title": "Knowledge City · P1",
+        "locality": "Raidurg",
+        "land_class": "mixed-use",
+        "start": "2026-08-21",
+        "end": "2026-08-21",
+        "source": "https://www.mstcecommerce.com/landparcelgot.html"
+      },
+      "lots": [
+        {}
+      ]
+    },
+    {
+      "id": "aloor-jan26",
+      "issuer": "Enforcement Directorate",
+      "published": "2026-01-05",
+      "defaults": {
+        "deadline": null,
+        "position": null,
+        "checked": "2026-12-12",
+        "area": 10.275,
+        "area_unit": "acre",
+        "tenure": "See notice",
+        "notes": "Court proceedings reference a dry-land auction and related litigation. Neither a usable bid price nor clear title is established in the cited record.",
+        "terms": {},
+        "id": "aloor-13-jan26",
+        "parcel_id": "aloor-13",
+        "title": "Aloor-I · Lot 13",
+        "locality": "Chevella",
+        "land_class": "agricultural",
+        "start": "2026-01-05",
+        "end": "2026-01-05",
+        "source": "https://tshc.gov.in/documents/currentsection_2026_05_05T11_52_47.pdf#page=2"
+      },
+      "lots": [
+        {}
+      ]
+    },
+    {
+      "id": "jeedimetla-ibbi",
+      "issuer": "IBBI notice register",
+      "published": "2023-05-18",
+      "defaults": {
+        "deadline": null,
+        "position": null,
+        "checked": "2026-12-12",
+        "area": null,
+        "area_unit": "sq_yd",
+        "tenure": "See notice",
+        "notes": "Historical bundled offer includes industrial land and building along with other assets. Land-only price is unavailable.",
+        "terms": {},
+        "id": "jeedimetla-2023",
+        "parcel_id": "jeedimetla-2023",
+        "title": "Jeedimetla factory · going-concern sale",
+        "locality": "Jeedimetla",
+        "land_class": "industrial",
+        "start": "2023-06-12",
+        "end": "2023-06-12",
+        "source": "https://ibbi.gov.in/liquidation-auction-notices/lists?page=330"
+      },
+      "lots": [
+        {}
+      ]
+    },
+    {
+      "id": "neopolis-nov26",
+      "issuer": "HMDA",
+      "published": "2026-11-02",
+      "defaults": {
+        "deadline": null,
+        "position": null,
+        "checked": "2026-12-12",
+        "area": 4.59,
+        "area_unit": "acre",
+        "tenure": "See notice",
+        "notes": "Historical source evidence. Sale completion remains unverified.",
+        "terms": {
+          "basis": "acre",
+          "reserve": 1200000000
+        },
+        "id": "neopolis-17-nov26",
+        "parcel_id": "neopolis-17",
+        "title": "Neopolis · Plot 17",
+        "locality": "Kokapet",
+        "land_class": "mixed-use",
+        "start": "2026-11-27",
+        "end": "2026-11-27",
+        "source": "https://www.hmda.gov.in/wp-content/uploads/2020/07/Auction-November-2026MSTC-Event-IDs.pdf#page=2"
+      },
+      "lots": [
+        {}
+      ]
+    }
+  ],
+  "events": [
+    {
+      "id": "kphb-22-result",
+      "attempt": "kphb-vii-22",
+      "date": "2025-06-12",
+      "status": "high_bid",
+      "source": "https://www.andhrajyothy.com/2025/telangana/kphb-auction-commercial-plot-sold-at-record-298-lakh-per-sq-yard-1414469.html/amp",
+      "label": "Reported highest bid",
+      "changes": {
+        "reported_bid": {
+          "rate": 298000,
+          "basis": "sq_yd"
+        }
+      }
+    },
+    {
+      "id": "raidurg-p1-result",
+      "attempt": "raidurg-p1-aug26",
+      "date": "2026-08-22",
+      "status": "high_bid",
+      "source": "https://www.newindianexpress.com/cities/hyderabad/2026/Aug/22/hyderabad-land-auction-sets-record-as-raidurg-parcel-fetches-rs-264-crore-per-acre",
+      "label": "Reported highest bid",
+      "changes": {
+        "reported_bid": {
+          "rate": 2640000000,
+          "basis": "acre"
+        }
+      }
+    },
+    {
+      "id": "neopolis-17-no-bid",
+      "attempt": "neopolis-17-nov26",
+      "date": "2026-11-28",
+      "status": "no_bid",
+      "source": "https://www.newindianexpress.com/cities/hyderabad/2026/Nov/28/no-takers-for-hmda-plots-at-neopolis-moosapet",
+      "label": "No bid reported",
+      "changes": {}
+    }
+  ],
+  "sources": [
+    {
+      "name": "HMDA",
+      "url": "https://www.hmda.gov.in/auctions/",
+      "scope": "All 110 lots in December notice 654 plus selected historic attempts. Other HMDA campaigns require review.",
+      "checked": "2026-12-12"
+    },
+    {
+      "name": "TG Housing Board",
+      "url": "https://www.tghbecollect.com/auctions",
+      "scope": "Reviewed historical KPHB notice and reported high bid. Check the issuer for its full inventory.",
+      "checked": "2026-12-12"
+    },
+    {
+      "name": "TGIIC",
+      "url": "https://www.mstcecommerce.com/landparcelgot.html",
+      "scope": "Historical Raidurg comparison with reported result.",
+      "checked": "2026-12-12"
+    },
+    {
+      "name": "Issuing banks",
+      "url": "https://www.tmb.bank.in/sales-notice",
+      "scope": "Issuer register, checked manually. Confirm locality and land-only status at the issuer.",
+      "checked": "2026-12-12"
+    },
+    {
+      "name": "IBBI",
+      "url": "https://ibbi.gov.in/liquidation-auction-notices/lists",
+      "scope": "Historical liquidation sample and public notices.",
+      "checked": "2026-12-12"
+    },
+    {
+      "name": "Tribunals",
+      "url": "https://cis.drt.gov.in/drtlive/auction_notice.php",
+      "scope": "Link to the issuing tribunal register.",
+      "checked": "2026-12-12"
+    },
+    {
+      "name": "BAANKNET",
+      "url": "https://baanknet.com/terms-conditions",
+      "scope": "Link only.",
+      "checked": "2026-12-12"
+    }
+  ]
+}

@@ -4,7 +4,7 @@ Parcel Atlas is a Hyderabad land evidence map. The [Yapral pilot](docs/YAPRAL_RE
 
 Run `python -B server.py` with Python 3.12 and open http://127.0.0.1:54690/. Use `--port 54691` to run alongside another local instance. The overview works without a map key. For Google Maps, set `GOOGLE_MAPS_API_KEY` in a local `.env`.
 
-Phase 1 tests run with `python -B -m unittest discover -s tests -p "test_phase1.py" -v`. GitHub Actions runs the suite and validates the browser scripts. Add a test module with each new phase so its acceptance checks can run independently.
+The Auctions tab shows the reviewed calendar, lot terms and cash bid worksheet. Run both phases with `python -B -m unittest discover -s tests -p "test_phase*.py" -v`. GitHub Actions runs the suite and validates the browser scripts. Add a test module with each new phase so its acceptance checks can run independently.
 
 | Path | Purpose |
 |---|---|

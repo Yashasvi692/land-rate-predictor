@@ -1,4 +1,4 @@
-name: Phase 1 checks
+name: Phase checks
 
 on:
   push:
@@ -8,7 +8,7 @@ permissions:
   contents: read
 
 jobs:
-  phase-1:
+  phases:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
@@ -18,8 +18,8 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: '24'
-      - name: Test Phase 1
-        run: python -B -m unittest discover -s tests -p 'test_phase1.py' -v
+      - name: Run phase acceptance tests
+        run: python -B -m unittest discover -s tests -p 'test_phase*.py' -v
       - name: Check browser scripts
         run: |
           for file in web/*.js; do

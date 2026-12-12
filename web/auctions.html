@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="google-maps-api-key" content="">
+  <meta name="theme-color" content="#104c42">
+  <title>Land auctions · Parcel Atlas</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="auctions.css">
+  <script defer src="overview-map.js"></script>
+  <script defer src="google-map.js"></script>
+  <script defer src="auctions.js"></script>
+</head>
+<body>
+  <header class="topbar"><div class="topinner">
+    <a class="brand" href="./"><span class="brandmark" aria-hidden="true"><i></i><i></i><i></i></span> Parcel Atlas</a>
+    <nav aria-label="Main"><a href="./">Map explorer</a><a href="auctions.html" class="current" aria-current="page">Auctions</a></nav>
+    <span class="city">Hyderabad, India</span>
+  </div></header>
+  <main id="explorer" class="auction-page">
+    <div class="breadcrumb"><span>Telangana</span><span aria-hidden="true">/</span><strong>Hyderabad metro</strong></div>
+    <div class="intro"><div><h1>Land auctions</h1><p>Find advertised lots, verify the issuer’s terms, and calculate an affordable bid.</p></div></div>
+    <form id="filters" class="card auction-filters">
+      <label>Location or plot <input name="q" type="search" placeholder="Mokila or Plot 284"></label>
+      <label>Land type <select name="land_class"><option value="">All land types</option></select></label>
+      <label>Issuer <select name="issuer"><option value="">All issuers</option></select></label>
+      <label>Calendar status <select name="stage"><option value="upcoming">Registration upcoming</option><option value="registration_closed">Registration closed</option><option value="postponed">Postponed</option><option value="past">Past and withdrawn</option><option value="all">All attempts</option></select></label>
+      <label>Reserve limit (₹) <input name="max_reserve" type="number" min="0" step="1" placeholder="Any amount"></label>
+      <label>Interest offered <select name="tenure"><option value="">All interests</option></select></label>
+      <label>Auction from <input type="date" name="from"></label>
+      <label>Auction through <input type="date" name="to"></label>
+      <label>Register by <input type="date" name="registration_by"></label>
+      <div class="filter-actions"><button class="primary">Apply filters</button><button type="reset" class="auction-secondary">Reset</button></div>
+    </form>
+    <div class="auction-layout">
+      <section class="card auction-results" aria-label="Auction results">
+        <div class="card-bar"><h2>Auction calendar</h2><span id="auction-count" role="status"></span></div>
+        <div class="map-stage auction-map-stage">
+          <div id="auction-overview" class="map-surface" aria-label="Auction locations overview"></div>
+          <div id="auction-google" class="map-surface" aria-label="Auction locations on Google Maps" hidden></div>
+          <div class="switch auction-map-switch" aria-label="Map provider">
+            <button id="auction-use-overview" type="button" aria-pressed="true">Overview</button>
+            <button id="auction-use-google" type="button" aria-pressed="false">Google Maps</button>
+          </div>
+        </div>
+        <p class="auction-map-note" id="auction-map-note" role="status">Pins mark approximate auction localities.</p>
+        <div id="auction-list"></div>
+      </section>
+      <section class="card auction-detail" id="auction-detail" aria-label="Selected auction"></section>
+    </div>
+    <details class="card auction-sources"><summary>Sources and coverage</summary>
+      <p>Reviewed starter inventory. Check the issuer’s latest notice before paying a fee or deposit.</p>
+      <div id="auction-sources"></div>
+    </details>
+  </main>
+</body>
+</html>

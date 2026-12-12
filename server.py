@@ -7,8 +7,9 @@ import argparse
 import json
 import sqlite3
 import sys
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 
+import auctions
 import resale
 
 ROOT = Path(__file__).resolve().parent
@@ -22,6 +23,9 @@ ASSETS = {
     "overview-map.js": "text/javascript",
     "google-map.js": "text/javascript",
     "resale.js": "text/javascript",
+    "auctions.html": "text/html",
+    "auctions.js": "text/javascript",
+    "auctions.css": "text/css",
 }
 
 
@@ -44,12 +48,21 @@ class Site(BaseHTTPRequestHandler):
     def do_HEAD(self):
         self.serve_asset(send_body=False)
 
-    def serve_asset(self, send_body):
+    def valid_host(self):
         port = self.server.server_port
-        if self.headers.get("Host") not in {f"{HOST}:{port}", f"localhost:{port}"}:
-            self.send_error(HTTPStatus.BAD_REQUEST)
+        if self.headers.get("Host") in {f"{HOST}:{port}", f"localhost:{port}"}:
+            return True
+        self.send_error(HTTPStatus.BAD_REQUEST)
+        return False
+
+    def serve_asset(self, send_body):
+        if not self.valid_host():
             return
-        path = urlsplit(self.path).path
+        target = urlsplit(self.path)
+        path = target.path
+        if path == "/api/v1/auctions" or path.startswith("/api/v1/auctions/"):
+            self.serve_auctions(target, send_body)
+            return
         if path == "/api/v1/areas/yapral/evidence":
             self.serve_resale(send_body)
             return
@@ -59,7 +72,7 @@ class Site(BaseHTTPRequestHandler):
             return
         try:
             payload = (ROOT / "web" / name).read_bytes()
-            if name == "index.html":
+            if name in {"index.html", "auctions.html"}:
                 placeholder = '<meta name="google-maps-api-key" content="">'
                 configured = f'<meta name="google-maps-api-key" content="{escape(browser_key(), quote=True)}">'
                 payload = payload.decode("utf-8-sig").replace(placeholder, configured, 1).encode("utf-8")
@@ -68,6 +81,73 @@ class Site(BaseHTTPRequestHandler):
             return
         self.send_payload(HTTPStatus.OK, ASSETS[name], payload, send_body)
 
+    def auction_catalog(self, send_body):
+        try:
+            return auctions.load_catalog()
+        except (OSError, ValueError, KeyError, TypeError):
+            self.send_json(HTTPStatus.SERVICE_UNAVAILABLE, {"error": "Auction catalog is unavailable"}, send_body)
+            return None
+
+    def serve_auctions(self, target, send_body):
+        catalog = self.auction_catalog(send_body)
+        if catalog is None:
+            return
+        records, sources = catalog
+        if target.path == "/api/v1/auctions":
+            try:
+                filters = {key: values[-1] for key, values in parse_qs(target.query, max_num_fields=20).items()}
+                lots = auctions.matching_lots(records, filters)
+            except ValueError as error:
+                self.send_json(HTTPStatus.BAD_REQUEST, {"error": str(error)}, send_body)
+                return
+            facets = {key: sorted({lot[key] for lot in records.values()}) for key in ("issuer", "tenure", "land_class")}
+            self.send_json(HTTPStatus.OK, {"lots": lots, "sources": sources, "filters": facets}, send_body)
+            return
+        identifier = target.path.removeprefix("/api/v1/auctions/")
+        if identifier not in records:
+            self.send_json(HTTPStatus.NOT_FOUND, {"error": "Auction lot not found"}, send_body)
+            return
+        self.send_json(HTTPStatus.OK, auctions.view_of(records[identifier]), send_body)
+
+    def do_POST(self):
+        if not self.valid_host():
+            return
+        path = urlsplit(self.path).path
+        if not path.startswith("/api/v1/auctions/") or not path.endswith("/bid-ceiling"):
+            self.send_json(HTTPStatus.NOT_FOUND, {"error": "Worksheet not found"})
+            return
+        catalog = self.auction_catalog(True)
+        if catalog is None:
+            return
+        records, _ = catalog
+        identifier = path.removeprefix("/api/v1/auctions/").removesuffix("/bid-ceiling")
+        if identifier not in records:
+            self.send_json(HTTPStatus.NOT_FOUND, {"error": "Auction lot not found"})
+            return
+        lot = auctions.view_of(records[identifier])
+        try:
+            size = int(self.headers.get("Content-Length", "0"))
+            if not 0 < size <= 8192 or self.headers.get_content_type() != "application/json":
+                raise ValueError("Provide a JSON worksheet under 8 KiB")
+            request = json.loads(self.rfile.read(size))
+            if not isinstance(request, dict):
+                raise ValueError("Expected a worksheet object")
+            if request.get("terms_version") != lot["version"]:
+                self.send_json(HTTPStatus.CONFLICT, {"error": "Auction terms changed. Reopen the lot and retry."})
+                return
+            if lot["stage"] != "upcoming":
+                self.send_json(HTTPStatus.CONFLICT, {"error": "Registration is closed or this attempt is inactive."})
+                return
+            result = auctions.bid_ceiling(lot, request)
+        except (ValueError, UnicodeError) as error:
+            self.send_json(HTTPStatus.BAD_REQUEST, {"error": str(error)})
+            return
+        self.send_json(HTTPStatus.OK, result)
+
+    def send_json(self, status, body, send_body=True):
+        payload = json.dumps(body, ensure_ascii=False).encode("utf-8")
+        self.send_payload(status, "application/json", payload, send_body)
+
     def serve_resale(self, send_body):
         try:
             body = resale.read_snapshot(resale.DB)
@@ -75,8 +155,7 @@ class Site(BaseHTTPRequestHandler):
         except (OSError, sqlite3.Error, ValueError):
             body = {"error": "Yapral evidence is temporarily unavailable"}
             status = HTTPStatus.SERVICE_UNAVAILABLE
-        payload = json.dumps(body, ensure_ascii=False).encode("utf-8")
-        self.send_payload(status, "application/json", payload, send_body)
+        self.send_json(status, body, send_body)
 
     def send_payload(self, status, content_type, payload, send_body):
         self.send_response(status)

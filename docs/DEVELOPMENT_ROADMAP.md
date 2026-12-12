@@ -38,3 +38,14 @@ Start the demo with `python -B server.py` and open http://127.0.0.1:54690/. If t
 Use `python -B resale.py report` to inspect evidence and quarter counts. To publish a correction, edit a copy of the reviewed CSV and run `python -B resale.py import reviewed.csv --through 2026-Q3`, using the last complete quarter relevant to the batch. The importer expects the full reviewed dataset for the new snapshot. An identical batch leaves the active version unchanged. Pass `--complete-quarter YYYY-Qn` only when the batch has independently verified complete extract coverage for that quarter. Rerun the prior reviewed batch to restore its snapshot.
 
 The seed reflects four audited Yapral plot histories. The records are suitable for checking the evidence workflow. Registry-wide sampling, vacancy confirmation, and training reuse remain open. [Draft data enquiry](./YAPRAL_RESALE_PILOT.md)
+
+
+## Phase 2 auction beta
+
+Open `/auctions.html` and filter the calendar by place, land class, issuer, interest, date or reserve budget. The public [December HMDA notice](https://www.hmda.gov.in/wp-content/uploads/2020/07/HMDA-e-Auction-Notification_December-2026-%E2%80%93-English.pdf) lists 110 lots. The [reviewed catalog](../data/auctions.json) covers all 110 and stores selected historical offers separately. Registration is date-sensitive in IST. Date-only deadlines retain the date from the notice and the app links to the issuer for exact cutoffs.
+
+The catalog uses curated notices and result references. Add a new notice to the reviewed JSON with a unique attempt ID and stable parcel ID. Reoffers link to earlier attempts. Append amendments and outcomes as dated events with unique IDs and source links. An identical event can be delivered twice without duplicating history. Run the phase tests whenever changing a notice. Update the review date after checking the issuer. Coverage outside the audited HMDA release is selective. Bank and tribunal portals remain links in the source register.
+
+The worksheet covers cash purchases with verified price basis, EMD treatment and standard installment terms. Enter an all-in budget, cumulative cash limits, explicit costs and expected exit proceeds. The calculator treats deposit and fee as cash due upfront, credits the deposit at the final payment, and uses early installment offsets for planning. Confirm actual working-day deadlines against the offer letter. Several historical and mixed-basis lots have incomplete terms and show the source record only.
+
+Run both phases with `python -B -m unittest discover -s tests -p "test_phase*.py" -v`. The Phase 2 cases cover the 110-lot match, IST deadlines, amendments, deduplication, reoffers, missing outcomes, conditional bid calculations and the versioned API.

@@ -19,7 +19,7 @@ Hover and keyboard focus preview the same summary. Click, Enter or tap pins deta
 
 ## 2. Resale intake and targets
 
-Use the existing enquiry for a free, de-identified extract from Telangana Registration & Stamps, covering January 2018 through the latest complete quarter. The enquiry is drafted. Record the response, source version, period provided, coverage and permission for storage, analysis, model evaluation and public display. Maintain a citation-only record when reuse is unresolved. [Yapral pilot and enquiry](./YAPRAL_RESALE_PILOT.md)
+The enquiry for a free, de-identified extract from Telangana Registration & Stamps was sent on 13 December 2026. It covers January 2018 through the latest complete quarter. Record the response, source version, period provided, coverage and permission for storage, analysis, model evaluation and public display. Maintain a citation-only record when reuse is unresolved. [Yapral pilot and enquiry](./YAPRAL_RESALE_PILOT.md)
 
 | Input | Minimum usable content | Deliverable |
 |---|---|---|

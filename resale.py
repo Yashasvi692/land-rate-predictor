@@ -109,7 +109,7 @@ def latest_candidates(observations, periods):
     return sorted(latest_by_parcel.values(), key=lambda row: (row["registered_date"], row["id"]), reverse=True)
 
 
-def build_snapshot(path, through, complete_quarters=()):
+def build_snapshot(path, through, complete_quarters=(), *, area=AREA):
     window = quarters(through)
     complete = set(complete_quarters)
     if complete - set(window):
@@ -151,7 +151,7 @@ def build_snapshot(path, through, complete_quarters=()):
         for period in window
     ]
     return {
-        "area": AREA, "observations": ordered, "coverage": coverage,
+        "area": area, "observations": ordered, "coverage": coverage,
         "candidate_count": len(candidates),
         "observed_quarters": sum(item["candidate_count"] > 0 for item in coverage),
         "current_rate_status": "insufficient_evidence", "forecast_status": "insufficient_evidence",

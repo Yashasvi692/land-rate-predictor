@@ -98,6 +98,41 @@ class YapralAuditTests(unittest.TestCase):
             self.assertEqual(result["summary"]["latest_candidate_date"], "2021-12-20")
 
 
+class KapraAuditTests(unittest.TestCase):
+    def test_kapra_sample_has_one_quarter_and_no_eligible_estimate(self):
+        report = json.loads(subprocess.check_output([
+            sys.executable, "-B", str(resale.ROOT / "resale_audit.py"),
+            "--area", "kapra-vampuguda", "--as-of", AUDIT_DATE.isoformat(),
+        ]))
+        self.assertEqual(report["area"]["id"], "kapra-vampuguda")
+        summary = report["summary"]
+        self.assertEqual(summary["record_counts"], {"candidate": 2, "history": 2, "excluded": 2})
+        self.assertEqual(summary["candidate_histories"], 2)
+        self.assertEqual(summary["confirmed_vacant_candidates"], 2)
+        self.assertEqual(summary["observed_quarters"], ["2021-Q4"])
+        self.assertEqual(summary["reviewed_quarters"], 35)
+        self.assertEqual(summary["latest_candidate_date"], "2021-10-22")
+        self.assertEqual(summary["candidate_year_windows"], [])
+        for target in ("current_rate", "resale_12m"):
+            self.assertIsNone(report[target]["estimate"])
+            self.assertEqual(report[target]["comparable_count"], 0)
+
+    def test_kapra_snapshot_preserves_the_stamp_value_and_exclusion(self):
+        area, path = resale_audit.REVIEWED_SEEDS["kapra-vampuguda"]
+        snapshot = resale.build_snapshot(path, resale.SEED_END, area=area)
+        sales = {row["id"]: row for row in snapshot["observations"]}
+        for deed, stamp, consideration, rate in [
+            ("sro-1526-6656-2021", "1060500", "1061000", "5252.48"),
+            ("sro-1526-6654-2021", "1065750", "1066000", "5251.23"),
+        ]:
+            with self.subTest(deed=deed):
+                self.assertEqual(sales[deed]["stamp_value_inr"], stamp)
+                self.assertEqual(sales[deed]["consideration_inr"], consideration)
+                self.assertEqual(sales[deed]["rate_inr_per_sq_yd"], rate)
+        self.assertEqual(sales["sro-1526-5179-2021"]["review_state"], "excluded")
+        self.assertIsNone(sales["sro-1512-7105-2006"]["rate_inr_per_sq_yd"])
+
+
 class QuarterlyIntakeTests(unittest.TestCase):
     def setUp(self):
         workspace = TemporaryDirectory()
@@ -155,6 +190,14 @@ class QuarterlyIntakeTests(unittest.TestCase):
                 series = dict(self.series, **{key: bad})
                 with self.assertRaisesRegex(ValueError, "per sq yd"):
                     self.review(series)
+
+    def test_aggregate_area_matches_the_audited_area(self):
+        self.path.write_text(json.dumps(self.series), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "kapra-vampuguda"):
+            resale_audit.audit_aggregate(self.path, as_of=AUDIT_DATE, area_id="kapra-vampuguda")
+        self.path.write_text(json.dumps(dict(self.series, area_id="kapra-vampuguda")), encoding="utf-8")
+        report = resale_audit.audit_aggregate(self.path, as_of=AUDIT_DATE, area_id="kapra-vampuguda")
+        self.assertEqual(report["area_id"], "kapra-vampuguda")
 
     def test_bad_dates_and_inconsistent_cells_fail_intake(self):
         invalid_rows = [

@@ -1,4 +1,4 @@
-"""Audit a reviewed Yapral snapshot and optional official quarterly series."""
+"""Audit a reviewed resale snapshot and optional official quarterly series."""
 import argparse
 from collections import Counter
 from datetime import date, datetime, timedelta, timezone
@@ -13,6 +13,16 @@ import resale
 
 IST = timezone(timedelta(hours=5, minutes=30), "IST")
 LAND_CLASS = "vacant_residential_resale"
+VAMPUGUDA = {
+    "id": "kapra-vampuguda", "name": "Kapra/Vampuguda",
+    "areaLabel": "Vampuguda locality · Kapra mandal · Medchal–Malkajgiri",
+    "precision": "Locality matched through deed references",
+    "locationSource": "https://medchal-malkajgiri.telangana.gov.in/village-panchayats/",
+}
+REVIEWED_SEEDS = {
+    resale.AREA["id"]: (resale.AREA, resale.SEED),
+    VAMPUGUDA["id"]: (VAMPUGUDA, resale.ROOT / "data" / "kapra-vampuguda-sales.csv"),
+}
 # The three historical auction locations shown by the explorer also have known area IDs.
 AUCTION_AREAS = {
     "mokila": "Mokila",
@@ -138,15 +148,15 @@ def outside_pilot(area_id, *, as_of=None):
     }
 
 
-def audit_aggregate(path, *, as_of):
+def audit_aggregate(path, *, as_of, area_id=resale.AREA["id"]):
     """Validate one official area/size-band series without publishing its values."""
     series = json.loads(path.read_text(encoding="utf-8-sig"), parse_float=Decimal)
     if (
-        series["area_id"] != resale.AREA["id"] or series["land_class"] != LAND_CLASS
+        series["area_id"] != area_id or series["land_class"] != LAND_CLASS
         or series["unit"] != "inr_per_sq_yd" or series["statistic"] != "median_unit_consideration"
         or not series["boundary_version"].strip()
     ):
-        raise ValueError("Expected a versioned Yapral vacant-residential series of median consideration per sq yd")
+        raise ValueError(f"Expected a versioned vacant-residential series for {area_id} of median consideration per sq yd")
     low, high = map(positive_decimal, series["size_band_sq_yd"])
     if low >= high:
         raise ValueError("Size band must give an increasing range in sq yd")
@@ -220,16 +230,21 @@ def positive_decimal(value):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--database", type=Path, help="Audit this active SQLite snapshot instead of the checked-in seed")
+    dataset = parser.add_mutually_exclusive_group()
+    dataset.add_argument("--database", type=Path, help="Audit this active SQLite snapshot instead of a checked-in seed")
+    dataset.add_argument("--area", choices=REVIEWED_SEEDS, help="Select a checked-in audit area (default: yapral)")
     parser.add_argument("--as-of", type=date.fromisoformat, default=market_date(), help="Audit date in YYYY-MM-DD")
     parser.add_argument("--aggregates", type=Path, help="Review a single prepared official quarterly series")
     args = parser.parse_args()
     try:
-        snapshot = (resale.read_snapshot(args.database) if args.database
-                    else resale.build_snapshot(resale.SEED, resale.SEED_END))
+        if args.database:
+            snapshot = resale.read_snapshot(args.database)
+        else:
+            area, path = REVIEWED_SEEDS[args.area or resale.AREA["id"]]
+            snapshot = resale.build_snapshot(path, resale.SEED_END, area=area)
         report = audit_snapshot(snapshot, as_of=args.as_of)
         if args.aggregates:
-            report["aggregate_review"] = audit_aggregate(args.aggregates, as_of=args.as_of)
+            report["aggregate_review"] = audit_aggregate(args.aggregates, as_of=args.as_of, area_id=snapshot["area"]["id"])
     except (OSError, sqlite3.Error, ValueError, TypeError, KeyError, AttributeError) as error:
         parser.exit(1, f"Resale audit: {error}\n")
     print(json.dumps(report, ensure_ascii=True, indent=2))

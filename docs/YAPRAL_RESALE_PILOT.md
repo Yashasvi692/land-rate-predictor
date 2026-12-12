@@ -27,7 +27,7 @@ Take the most recent candidate single-plot or plot-portion sale in each of the f
 
 The custodian for the first enquiry is Telangana Registration & Stamps. Ask for an existing free public extract and its reuse terms. A small de-identified slice or a published statistical table would make the next decision possible. RERA project filings can independently check a sample of deeds. Their coverage follows project boundaries. A commercial deed index examined during this pass requires separate written permission to use its data for AI training or evaluation. [Registration & Stamps directory](https://www.telangana.gov.in/departments/revenue-registration-and-stamps/) · [TG RERA project search](https://rerait.telangana.gov.in/searchlist/search) · [Index provider’s terms](https://indiapropertyregister.com/terms)
 
-**Proposed enquiry, ready for review**
+**Enquiry draft**
 
 > Is a free, publicly reusable historical extract available for registered sale conveyances of residential open plots in Yapral revenue village, Medchal–Malkajgiri, from January 2018 through the latest complete quarter? We would use it to study 12-month changes in unit consideration and publish aggregate estimates with source attribution.
 >
@@ -35,7 +35,7 @@ The custodian for the first enquiry is Telangana Registration & Stamps. Ask for 
 >
 > If individual records cannot be released, is a village-by-quarter table available for comparable vacant-plot sales, with transaction count, median registered consideration per square yard, and 25th and 75th percentiles, ideally by plot-size band? Please indicate geographic or historical coverage changes, suppression of small counts and permitted research or publication uses.
 
-The aggregate route supports a village-level index if it separates vacant resales, keeps class and size consistent and has adequate quarterly coverage. Parcel-level estimates require more detailed evidence. No enquiry was sent as part of this research.
+The aggregate route supports a village-level index if it separates vacant resales, keeps class and size consistent and has adequate quarterly coverage. Parcel-level estimates require more detailed evidence. The enquiry was sent to the Commissioner and Inspector General’s office on 13 December 2026. [Phase 4 audit and request status](./YAPRAL_PHASE_4_AUDIT.md)
 
 ## When to expand
 

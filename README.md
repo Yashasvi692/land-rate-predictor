@@ -20,3 +20,5 @@ The Auctions tab shows the reviewed calendar, lot terms and cash bid worksheet. 
 Run `python -B benchmark.py` to reproduce the [historical bid benchmark](docs/PHASE_3_BENCHMARK.md). Use `--format json` for detailed fold metrics.
 
 Run `python -B resale_audit.py --as-of 2026-12-13` to reproduce the [Phase 4 Yapral evidence decision](docs/YAPRAL_PHASE_4_AUDIT.md). Add `--database resale.sqlite3` to inspect a reviewed local snapshot.
+
+Run `python -B resale_audit.py --area kapra-vampuguda --as-of 2026-12-13` to reproduce the [Kapra/Vampuguda audit](docs/KAPRA_VAMPUGUDA_RESALE_AUDIT.md).

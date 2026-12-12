@@ -36,11 +36,10 @@
 
   let active = pilot.area.id;
   let pilotSnapshot;
-  let pilotLoading = false;
+  let pilotRequest;
   let pilotFailed = false;
   let pinned = null;
   let tab = 'trend';
-  const scenarios = new Map();
   let controller;
   let cancelGoogle;
   let provider = 'overview';
@@ -55,29 +54,15 @@
     $('map-message').hidden = !message;
   }
 
-  function outlook(place) {
-    const observations = place.observations;
-    const first = observations[0];
-    const last = latest(place);
-    const years = (asDate(last.date) - asDate(first.date)) / (365.2425 * 86400000);
-    const hasPace = observations.length >= 3 && years >= 1;
-    const usePace = hasPace && (scenarios.get(place.id) ?? 'pace') === 'pace';
-    const growth = usePace ? Math.pow(last.rate / first.rate, 1 / years) - 1 : 0;
-    const date = asDate(last.date);
-    date.setUTCFullYear(date.getUTCFullYear() + 1);
-    return {hasPace,usePace,growth,rate:last.rate * (1 + growth),date};
-  }
-
-  function trendChart(place, forecast) {
-    const history = place.observations.map(o => ({time:asDate(o.date).getTime(),rate:o.rate}));
+  function renderAuctionHistory(place) {
+    const history = place.observations.map(row => ({time:asDate(row.date).getTime(),rate:row.rate}));
+    const first = history[0];
     const last = history.at(-1);
-    const future = {time:forecast.date.getTime(),rate:forecast.rate};
-    const all = [...history,future];
-    const minRate = Math.min(...all.map(d => d.rate));
-    const maxRate = Math.max(...all.map(d => d.rate));
+    const minRate = Math.min(...history.map(row => row.rate));
+    const maxRate = Math.max(...history.map(row => row.rate));
     const spread = Math.max(maxRate - minRate, maxRate * .06);
     const lo = minRate - spread * .18, hi = maxRate + spread * .18;
-    const x = d => 39 + ((d.time - history[0].time) / (future.time - history[0].time)) * 265;
+    const x = d => last.time === first.time ? 171 : 39 + ((d.time - first.time) / (last.time - first.time)) * 265;
     const y = d => 78 - (d.rate - lo) / (hi - lo) * 66;
     const xy = d => x(d).toFixed(2) + ',' + y(d).toFixed(2);
     const grid = [0,.5,1].map(f => {
@@ -86,26 +71,12 @@
       return '<path d="M38 '+py+'H305" stroke="#e0e8de" stroke-dasharray="3 3"/><text x="33" y="'+(py+3)+'" text-anchor="end">'+(level/1000).toFixed(1)+'k</text>';
     }).join('');
     const points = history.map(d => '<circle cx="'+x(d)+'" cy="'+y(d)+'" r="3.1" stroke="white" stroke-width="1.2" fill="#21735a"><title>'+escape(formatDate(new Date(d.time))+' · '+money(d.rate))+'</title></circle>').join('');
-    return '<svg class="chart" viewBox="0 0 315 100" preserveAspectRatio="none" role="img" aria-label="'+escape('Auction history for '+place.name+' with a one-year scenario of '+money(forecast.rate)+' per square yard')+'">' +
-      '<rect x="'+x(last)+'" y="7" width="'+(305-x(last))+'" height="71" rx="2" fill="#faf5e9"/>'+grid+
+    return '<svg class="chart" viewBox="0 0 315 100" preserveAspectRatio="none" role="img" aria-label="'+escape('Historical auction averages for '+place.name)+'">' +
+      grid+
       '<polyline fill="none" stroke="#21735a" stroke-width="2.2" points="'+history.map(xy).join(' ')+'"/>'+
-      '<line x1="'+x(last)+'" y1="'+y(last)+'" x2="'+x(future)+'" y2="'+y(future)+'" stroke="#ab762c" stroke-width="2" stroke-dasharray="4 3"/>'+points+
-      '<circle cx="'+x(future)+'" cy="'+y(future)+'" r="3.2" fill="#fff" stroke="#ab762c" stroke-width="1.6"/>'+
-      '<text x="38" y="96">'+formatDate(new Date(history[0].time),{month:'short',year:'2-digit'})+'</text><text x="304" y="96" text-anchor="end">'+formatDate(forecast.date,{month:'short',year:'2-digit'})+'</text></svg>';
-  }
-
-  function renderTrend(place) {
-    const result = outlook(place);
-    const select = result.hasPace
-      ? '<select id="scenario" aria-label="Projection scenario" class="scenario-select"><option value="pace" '+(result.usePace?'selected':'')+'>Historical pace</option><option value="flat" '+(!result.usePace?'selected':'')+'>Flat baseline</option></select>'
-      : '<span class="units">Flat baseline</span>';
-    const change = new Intl.NumberFormat('en-IN',{style:'percent',signDisplay:'exceptZero',maximumFractionDigits:1}).format(result.growth);
-    const explanation = result.usePace ? 'Extends the '+change+' annualised change between the first and latest auctions.' :
-      result.hasPace ? 'Carries the latest auction average forward with zero growth.' : 'Two auction rounds provide limited trend evidence. The baseline assumes zero growth.';
-    return '<div class="section-line"><h3>12-month outlook</h3>'+select+'</div>'+trendChart(place,result)+
-      '<div class="chart-key"><span><i class="line-key"></i> Auction average</span><span><i class="line-key dashed"></i> Scenario</span></div>'+
-      '<div class="trend-end"><small>Scenario · '+formatDate(result.date,{month:'short',year:'numeric'})+'</small><strong>'+money(result.rate)+' <small>/ sq yd</small></strong></div>'+
-      '<p class="note">'+escape(explanation)+' Unvalidated projection.</p>';
+      points+'<text x="38" y="96">'+formatDate(new Date(first.time),{month:'short',year:'2-digit'})+'</text>'+
+      (first.time === last.time ? '' : '<text x="304" y="96" text-anchor="end">'+formatDate(new Date(last.time),{month:'short',year:'2-digit'})+'</text>')+
+      '</svg><p class="note">Reported averages in ₹/sq yd. Different plots may have sold in each round.</p>';
   }
 
   function renderEvidence(place) {
@@ -119,26 +90,38 @@
     if (pilotSnapshot) {
       $('report-body').innerHTML = pilot.render(pilotSnapshot, {escape, money, formatDate, link});
     } else if (pilotFailed) {
-      $('report-body').innerHTML = '<p class="note" role="status">Yapral evidence could not be loaded. Open the local server if you are viewing a file.</p>' +
+      const help = location.protocol === 'file:' ? ' Start the local server to load the evidence.' : '';
+      $('report-body').innerHTML = '<p class="note resale-load" role="status">Yapral evidence could not be loaded.' + help + '</p>' +
         '<button id="retry-pilot" type="button" class="primary">Retry evidence</button>';
     } else {
-      $('report-body').innerHTML = '<p class="note" role="status">Loading Yapral evidence…</p>';
+      $('report-body').innerHTML = '<p class="note resale-load" role="status">Loading Yapral evidence…</p>';
     }
   }
 
   async function loadPilot() {
-    if (pilotLoading) return;
-    pilotLoading = true;
+    if (pilotRequest || active !== pilot.area.id) return;
+    const request = new AbortController();
+    pilotRequest = request;
     pilotFailed = false;
-    if (active === pilot.area.id) renderPilotBody();
+    renderPilotBody();
     try {
-      pilotSnapshot = await pilot.fetchEvidence();
+      const snapshot = await pilot.fetchEvidence(request.signal);
+      if (pilotRequest === request) pilotSnapshot = snapshot;
     } catch {
-      pilotFailed = true;
+      if (pilotRequest === request) pilotFailed = true;
     } finally {
-      pilotLoading = false;
-      if (active === pilot.area.id) renderPilotBody();
+      if (pilotRequest === request) {
+        pilotRequest = undefined;
+        renderPilotBody();
+      }
     }
+  }
+
+  function leavePilot() {
+    pilotRequest?.abort();
+    pilotRequest = undefined;
+    pilotSnapshot = undefined;
+    pilotFailed = false;
   }
 
   function renderReport() {
@@ -172,8 +155,9 @@
     $('report-head').innerHTML = '<div class="report-top"><span class="eyebrow"><span data-icon="locate"></span>'+(isPinned?'Pinned locality':'Locality insight')+'</span><a class="back-map" href="#map-title">Back to map ↑</a><button type="button" class="pin-toggle" id="pin" title="'+(isPinned?'Unpin locality':'Pin this locality')+'" aria-label="'+(isPinned?'Unpin locality':'Pin this locality')+'" aria-pressed="'+isPinned+'"><span data-icon="tack"></span></button></div>'+
       '<h2 class="locality-name">'+escape(place.name)+'</h2><p class="location-detail">'+escape(place.areaLabel)+' · HMDA residential layout</p>'+
       '<div class="rate-box"><div class="rate-label">Latest auction average</div><div class="rate-number">'+money(last.rate)+'<small>/ sq yd</small></div><div class="rate-source">'+formatDate(last.date)+' · '+link(last.url,last.publisher)+'</div>'+asking+'</div>'+
-      '<div class="tabs" aria-label="Locality information"><button id="show-trend" aria-pressed="'+(tab==='trend')+'">Price trend</button><button id="show-evidence" aria-pressed="'+(tab==='evidence')+'">Evidence ('+referenceCount+')</button></div>';
-    $('report-body').innerHTML = tab === 'trend' ? renderTrend(place) : renderEvidence(place);
+      '<p class="resale-uncovered">No reviewed resale evidence for this locality.</p>'+
+      '<div class="tabs" aria-label="Locality information"><button id="show-trend" aria-pressed="'+(tab==='trend')+'">Auction history</button><button id="show-evidence" aria-pressed="'+(tab==='evidence')+'">Evidence ('+referenceCount+')</button></div>';
+    $('report-body').innerHTML = tab === 'trend' ? renderAuctionHistory(place) : renderEvidence(place);
     hydrateIcons($('report-head'));
   }
 
@@ -181,8 +165,11 @@
     if (!byId.has(id)) return;
     if (pin) pinned = id;
     if (active === id && !pin) return;
+    const changed = active !== id;
+    if (changed && active === pilot.area.id) leavePilot();
     active = id;
     renderReport();
+    if (changed && id === pilot.area.id) loadPilot();
   }
   function pick(id) {
     activate(id,true);
@@ -191,6 +178,7 @@
     $('search-results').hidden = true;
   }
   function clearPoint() {
+    leavePilot();
     pinned = null;
     active = null;
     renderReport();
@@ -253,19 +241,15 @@
     $(button.id)?.focus({preventScroll:true});
   });
   $('report-body').addEventListener('click', event => {
-    if (event.target.id === 'retry-pilot') loadPilot();
-  });
-  $('report-body').addEventListener('change',event => {
-    if (event.target.id !== 'scenario') return;
-    scenarios.set(active,event.target.value);
-    renderReport();
-    $('scenario')?.focus({preventScroll:true});
+    if (event.target.id !== 'retry-pilot') return;
+    $('report-body').focus({preventScroll:true});
+    loadPilot();
   });
 
   function buildCoverage() {
     $('locality-grid').innerHTML = localities.map(place => {
       const observation = latest(place);
-      const summary = observation ? money(observation.rate) : 'Resale evidence';
+      const summary = observation ? money(observation.rate) + ' auction avg.' : 'Resale evidence';
       return '<button class="locality-item" data-id="'+escape(place.id)+'"><span class="locality-icon" data-icon="plot"></span>' +
         '<span class="locality-copy"><strong>'+escape(place.name)+'</strong><small>'+escape(place.areaLabel)+'</small></span><b>'+summary+'</b></button>';
     }).join('');

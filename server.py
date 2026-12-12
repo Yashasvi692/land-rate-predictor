@@ -11,6 +11,7 @@ from urllib.parse import parse_qs, urlsplit
 
 import auctions
 import resale
+import resale_audit
 
 ROOT = Path(__file__).resolve().parent
 HOST = "127.0.0.1"
@@ -65,6 +66,15 @@ class Site(BaseHTTPRequestHandler):
             return
         if path == "/api/v1/areas/yapral/evidence":
             self.serve_resale(send_body)
+            return
+        if path.startswith("/api/v1/areas/") and path.endswith("/estimates"):
+            identifier = path.removeprefix("/api/v1/areas/").removesuffix("/estimates")
+            if identifier == resale.AREA["id"]:
+                self.serve_resale(send_body, estimates_only=True)
+            elif identifier in resale_audit.AUCTION_AREAS:
+                self.send_json(HTTPStatus.OK, resale_audit.outside_pilot(identifier), send_body)
+            else:
+                self.send_json(HTTPStatus.NOT_FOUND, {"error": "Area not found"}, send_body)
             return
         name = "index.html" if path == "/" else path.removeprefix("/")
         if name not in ASSETS:
@@ -148,11 +158,13 @@ class Site(BaseHTTPRequestHandler):
         payload = json.dumps(body, ensure_ascii=False).encode("utf-8")
         self.send_payload(status, "application/json", payload, send_body)
 
-    def serve_resale(self, send_body):
+    def serve_resale(self, send_body, *, estimates_only=False):
         try:
-            body = resale.read_snapshot(resale.DB)
+            snapshot = resale.read_snapshot(resale.DB)
+            audit = resale_audit.audit_snapshot(snapshot)
+            body = audit if estimates_only else {**snapshot, "audit": audit}
             status = HTTPStatus.OK
-        except (OSError, sqlite3.Error, ValueError):
+        except (OSError, sqlite3.Error, ValueError, KeyError, TypeError):
             body = {"error": "Yapral evidence is temporarily unavailable"}
             status = HTTPStatus.SERVICE_UNAVAILABLE
         self.send_json(status, body, send_body)

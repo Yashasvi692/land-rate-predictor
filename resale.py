@@ -34,10 +34,10 @@ def quarter(day):
     return f"{day.year:04d}-Q{(day.month - 1) // 3 + 1}"
 
 
-def quarters(through):
+def quarters(through, *, as_of=None):
     if not re.fullmatch(r"[0-9]{4}-Q[1-4]", through) or through < START:
         raise ValueError(f"Quarter must be YYYY-Q1 through YYYY-Q4, starting at {START}")
-    if through >= quarter(date.today()):
+    if through >= quarter(as_of or date.today()):
         raise ValueError("Use a completed reporting quarter")
     return [
         f"{year:04d}-Q{number}"
@@ -97,6 +97,18 @@ def parse_row(row):
     return {**row, "quarter": quarter(day), "rate_inr_per_sq_yd": rate}
 
 
+def latest_candidates(observations, periods):
+    window = set(periods)
+    latest_by_parcel = {}
+    for row in observations:
+        if row["review_state"] == "candidate" and row["quarter"] in window:
+            parcel = row["parcel_id"]
+            previous = latest_by_parcel.get(parcel)
+            if previous is None or (row["registered_date"], row["id"]) > (previous["registered_date"], previous["id"]):
+                latest_by_parcel[parcel] = row
+    return sorted(latest_by_parcel.values(), key=lambda row: (row["registered_date"], row["id"]), reverse=True)
+
+
 def build_snapshot(path, through, complete_quarters=()):
     window = quarters(through)
     complete = set(complete_quarters)
@@ -132,26 +144,27 @@ def build_snapshot(path, through, complete_quarters=()):
             seen.add(parent)
             parent = parent_by_parcel[parent]
     ordered = sorted(records.values(), key=lambda row: (row["registered_date"], row["id"]), reverse=True)
-    latest_by_parcel = {}
-    for row in ordered:
-        if row["review_state"] == "candidate" and row["quarter"] in window:
-            latest_by_parcel.setdefault(row["parcel_id"], row)
+    candidates = latest_candidates(ordered, window)
     coverage = [
-        {"quarter": period, "candidate_count": sum(row["quarter"] == period for row in latest_by_parcel.values()),
+        {"quarter": period, "candidate_count": sum(row["quarter"] == period for row in candidates),
          "extract_status": "complete" if period in complete else "unverified"}
         for period in window
     ]
     return {
         "area": AREA, "observations": ordered, "coverage": coverage,
-        "candidate_count": len(latest_by_parcel),
+        "candidate_count": len(candidates),
         "observed_quarters": sum(item["candidate_count"] > 0 for item in coverage),
         "current_rate_status": "insufficient_evidence", "forecast_status": "insufficient_evidence",
     }
 
 
-def publish(database, snapshot, *, seed_only=False):
+def snapshot_payload(snapshot):
     payload = json.dumps(snapshot, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
-    digest = sha256(payload.encode("utf-8")).hexdigest()
+    return sha256(payload.encode("utf-8")).hexdigest(), payload
+
+
+def publish(database, snapshot, *, seed_only=False):
+    digest, payload = snapshot_payload(snapshot)
     with closing(sqlite3.connect(database)) as connection, connection:
         connection.execute("PRAGMA foreign_keys = ON")
         connection.execute("BEGIN IMMEDIATE")

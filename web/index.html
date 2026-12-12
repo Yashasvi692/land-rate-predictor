@@ -36,12 +36,12 @@
           <div class="map-tools"><button data-action="zoom-in" title="Zoom in" aria-label="Zoom in"><span data-icon="plus"></span></button><button data-action="zoom-out" title="Zoom out" aria-label="Zoom out"><span data-icon="minus"></span></button><button data-action="fit" title="Fit localities" aria-label="Fit localities"><span data-icon="fit"></span></button></div>
           <span id="schematic-label" class="schematic-label">Schematic map</span>
         </div>
-        <div class="map-foot"><span class="map-hint"><span data-icon="cursor"></span> Hover to explore <i>·</i> Click or tap to pin</span><span class="units">₹ / sq yd</span></div>
+        <div class="map-foot"><span class="map-hint"><span data-icon="cursor"></span> Hover or focus <i>·</i> Click or tap to pin</span><span class="units">Auction averages · ₹/sq yd</span></div>
         <p id="map-message" class="map-message" role="status" hidden></p>
       </section>
       <aside class="report card" aria-label="Locality report">
         <div id="report-head"></div>
-        <div id="report-body"></div>
+        <div id="report-body" tabindex="-1"></div>
       </aside>
     </div>
     <section class="coverage" aria-labelledby="coverage-heading"><div class="coverage-head"><h2 id="coverage-heading">Covered localities</h2><span id="coverage-count"></span></div>
@@ -50,10 +50,9 @@
   </main>
   <dialog id="method" aria-labelledby="method-heading"><article><div class="dialog-head"><span class="dialog-icon" data-icon="book"></span><button class="icon-button" data-close aria-label="Close methodology"><span data-icon="close"></span></button></div>
     <h2 id="method-heading">How to read the map</h2>
-    <h3>Yapral resale pilot</h3><p>The Yapral marker is an approximate locality point. The panel shows declared consideration, stamp values and dated registration extracts from a reviewed sample. Quarterly coverage describes the sample. Current and future resale estimates require more recent evidence.</p>
+    <h3>Yapral resale pilot</h3><p>The Yapral marker is an approximate locality point. The panel shows declared consideration, stamp values and dated registration extracts from a reviewed sample. Current-rate and 12-month trend eligibility are assessed independently. A missing quarter can reflect missing coverage in the records.</p>
     <h3>Latest auction reference</h3><p>For auction history, each pin represents a named plotted development. The figure is the latest average winning bid in our sources, expressed in rupees per square yard. Individual resales can differ, and a winning bid can be cancelled before payment. The listed asking rate, where available, is the average advertised plot price for the stated quarter. Square-foot rates are multiplied by nine to express them per square yard.</p>
-    <h3>Price trend and outlook</h3><p>The solid line connects reported auction averages. Different plots can sell in each round. The dashed line extends a scenario for one year from the latest observation. The flat baseline carries the last rate forward. Where at least three observations span a year, the historical-pace scenario extends the annualised change between the first and latest averages.</p>
-    <h3>Coverage and planning evidence</h3><p>Open Evidence for dated price sources and local planning context. Layout and infrastructure references help interpret the location. The scenarios assign no automatic price increase to a proposed project. Forecast accuracy has yet to be measured against later sales.</p>
+    <h3>Coverage and planning evidence</h3><p>Open Evidence for dated price sources and local planning context. Layout and infrastructure references help interpret each location. Auction history connects reported averages for the dates shown.</p>
   </article></dialog>
   <dialog id="settings" aria-labelledby="settings-heading"><form id="key-form"><div class="dialog-head"><span class="dialog-icon" data-icon="map"></span><button type="button" class="icon-button" data-close aria-label="Close Google Maps settings"><span data-icon="close"></span></button></div>
     <h2 id="settings-heading">Connect Google Maps</h2><p>Use a browser key with the Maps JavaScript API enabled and restricted to this site's address. The key stays in this tab for the session and is sent to Google to load the map.</p>

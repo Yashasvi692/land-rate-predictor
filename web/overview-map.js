@@ -271,8 +271,8 @@
       value.textContent = rate ? '₹' + formatRate.format(rate) : p.name;
       const name = document.createElement('span');
       name.className = 'lo-pin-name';
-      if (rate) name.textContent = p.name;
-      el.setAttribute('aria-label', rate ? p.name + ', ₹' + formatRate.format(rate) + ' per square yard' : p.name);
+      if (rate) name.textContent = p.name + ' · Auction';
+      el.setAttribute('aria-label', rate ? p.name + ', historical auction average ₹' + formatRate.format(rate) + ' per square yard' : p.name);
       el.append(value, name);
       pinLayer.appendChild(el);
       const info = { p, el, value, name, pos: { x: 0, y: 0 } };

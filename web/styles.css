@@ -70,7 +70,7 @@ h2 { font-size:18px; letter-spacing:-.55px; font-weight:640; }
 .locality-name { font-size:clamp(25px,2.2vw,33px); letter-spacing:-1.1px; line-height:1.15; }
 .location-detail { margin-top:3px; color:var(--muted); font-size:12px; }
 .rate-box { background:#eff5ee; padding:13px 15px; border:1px solid #d6e4d7; border-radius:10px; margin:13px 0 11px; }
-.rate-label,.trend-end small { font-size:11px; font-weight:600; color:#52675c; }
+.rate-label { font-size:11px; font-weight:600; color:#52675c; }
 .rate-number { display:flex; align-items:baseline; gap:7px; font-size:clamp(30px,2.6vw,40px); line-height:1.22; letter-spacing:-1.6px; font-weight:640; color:#174d3c; font-variant-numeric:tabular-nums; }
 .rate-number small { color:#51655b; font-size:12px; letter-spacing:0; font-weight:500; }
 .rate-source { font-size:11px; color:#546a5c; }
@@ -79,15 +79,8 @@ h2 { font-size:18px; letter-spacing:-.55px; font-weight:640; }
 .tabs button { border-bottom:2px solid transparent; margin-bottom:-1px; font-size:13px; color:var(--muted); font-weight:600; padding:7px 0 9px; }
 .tabs button[aria-pressed=true] { color:var(--green); border-color:var(--green); }
 .section-line h3 { font-size:14px; font-weight:650; letter-spacing:-.2px; }
-.scenario-select { color:var(--green); border:1px solid var(--border); border-radius:6px; font-size:11px; font-weight:600; padding:4px 2px 4px 5px; max-width:54%; background:#fff; }
 .chart { width:100%; height:103px; display:block; overflow:visible; margin:3px 0 2px; }
 .chart text { font-family:inherit; fill:#62776c; font-size:10px; }
-.chart-key { display:flex; align-items:center; gap:12px; font-size:10px; color:var(--muted); }
-.chart-key span { display:inline-flex; gap:5px; align-items:center; }
-.line-key { width:14px; border-top:2px solid #23765d; }.line-key.dashed { border-color:#ae762c; border-top-style:dashed; }
-.trend-end { margin-top:9px; padding-top:8px; border-top:1px solid var(--border); display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:4px; }
-.trend-end strong { font-size:16px; letter-spacing:-.4px; font-variant-numeric:tabular-nums; }
-.trend-end strong small { font-weight:450; font-size:10px; }
 .note { font-size:11px; line-height:1.5; color:var(--muted); margin-top:5px; }
 .evidence-list { max-height:220px; overflow:auto; }
 .source-row { padding:8px 0; border-top:1px solid #e6ebe5; }
@@ -122,13 +115,23 @@ dialog label { display:block; margin:16px 0 5px; font-size:13px; font-weight:600
 @media (max-width:730px) { .back-map { margin-left:auto; margin-right:9px; display:inline; font-size:12px; } }
 
 
-.resale-status { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin:0 0 12px; }
-.resale-status > div { padding:9px 10px; border:1px solid var(--border); border-radius:8px; background:#f6f8f3; }
-.resale-status span,.resale-status strong { display:block; font-size:12px; line-height:1.4; }
-.resale-status span,.resale-sale-date,.resale-facts dt { color:var(--muted); }
+.resale-class { margin:16px 0 8px; font-size:12px; color:var(--muted); }
+.resale-status { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-bottom:12px; }
+.resale-status > div { padding:10px 11px; border:1px solid #ece0c9; border-radius:8px; background:#fcf8ef; }
+.resale-status span,.resale-status strong { display:block; line-height:1.4; }
+.resale-status span { font-size:11px; color:#735a33; }
+.resale-status strong { margin-top:3px; font-size:13px; color:#533e24; }
+.resale-summary { display:flex; flex-wrap:wrap; gap:8px 15px; margin:0; }
+.resale-summary dt,.resale-sale-date,.resale-facts dt { color:var(--muted); }
+.resale-summary dt { font-size:11px; }
+.resale-summary dd { margin:2px 0 0; font-size:13px; font-weight:650; font-variant-numeric:tabular-nums; }
+.resale-uncovered { margin:8px 0; font-size:12px; color:var(--muted); }
+.resale-load { margin:12px 0 8px; }
 .resale-coverage { border-block-start:1px solid var(--border); margin:10px 0; padding:9px 0; }
 .resale-coverage summary { cursor:pointer; font-size:13px; font-weight:640; }
 .resale-coverage summary span { float:right; color:var(--muted); font-weight:400; }
+.resale-sales { margin-top:7px; max-height:22rem; overflow:auto; scrollbar-gutter:stable; }
+.resale-sales:focus-visible,.resale-table:focus-visible { outline:2px solid var(--green); outline-offset:2px; }
 .resale-table { max-height:14rem; overflow:auto; }
 .resale-table table { border-collapse:collapse; width:100%; font-size:12px; }
 .resale-table th,.resale-table td { padding:5px; text-align:left; border-bottom:1px solid var(--border); }

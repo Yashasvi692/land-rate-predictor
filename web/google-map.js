@@ -99,8 +99,8 @@
         const label = document.createElement('span');
         const rate = locality.observations?.at(-1)?.rate;
         const hasRate = Number.isFinite(rate);
-        label.textContent = hasRate ? locality.name + ' · ₹' + shortMoney.format(rate) : locality.name;
-        const description = hasRate ? locality.name + ', ₹' + money.format(rate) + ' per square yard' : locality.name;
+        label.textContent = hasRate ? locality.name + ' · Auction ₹' + shortMoney.format(rate) : locality.name;
+        const description = hasRate ? locality.name + ', historical auction average ₹' + money.format(rate) + ' per square yard' : locality.name;
         this.button.setAttribute('aria-label', description);
         this.button.title = description;
         this.button.append(label);

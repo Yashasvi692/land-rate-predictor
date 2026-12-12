@@ -6,7 +6,7 @@ Development planning after the historical benchmark starts with the [Phase 4 map
 
 Run `python -B server.py` with Python 3.12 and open http://127.0.0.1:54690/. Use `--port 54691` to run alongside another local instance. The overview works without a map key. For Google Maps, set `GOOGLE_MAPS_API_KEY` in a local `.env`.
 
-The Auctions tab shows the reviewed calendar, lot terms and cash bid worksheet. Run both phases with `python -B -m unittest discover -s tests -p "test_phase*.py" -v`. GitHub Actions runs the suite and validates the browser scripts. Add a test module with each new phase so its acceptance checks can run independently.
+The Auctions tab shows the reviewed calendar, lot terms and cash bid worksheet. Run the phase suite with `python -B -m unittest discover -s tests -p "test_phase*.py" -v` and the map panel tests with `node --test tests/test_phase4_panel.js`. GitHub Actions runs both suites and checks the browser scripts.
 
 | Path | Purpose |
 |---|---|
@@ -18,3 +18,5 @@ The Auctions tab shows the reviewed calendar, lot terms and cash bid worksheet. 
 | `benchmark.py` | Reproduce the Phase 3 historical auction results and Yapral feasibility check |
 
 Run `python -B benchmark.py` to reproduce the [historical bid benchmark](docs/PHASE_3_BENCHMARK.md). Use `--format json` for detailed fold metrics.
+
+Run `python -B resale_audit.py --as-of 2026-12-13` to reproduce the [Phase 4 Yapral evidence decision](docs/YAPRAL_PHASE_4_AUDIT.md). Add `--database resale.sqlite3` to inspect a reviewed local snapshot.

@@ -4,6 +4,8 @@ A visitor can select Yapral and see what the records support for a current rate 
 
 The primary unit is ₹/sq yd for privately resold vacant residential plots in Yapral revenue village. The auction experiment runs alongside the resale work. Its first target is a **reported high bid** for a comparable Kokapet or Raidurg development site. An investor’s affordable bid continues to come from the existing worksheet and their cash-flow assumptions. [Development specification](./DEVELOPMENT_SPEC.md) · [Phase 3 benchmark](./PHASE_3_BENCHMARK.md)
 
+The initial [Yapral audit and map delivery](./YAPRAL_PHASE_4_AUDIT.md) records the source checks, intake results and tests for the two evidence states.
+
 ## 1. What a visitor should see
 
 | Selection | Required behaviour |

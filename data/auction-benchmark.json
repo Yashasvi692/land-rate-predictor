@@ -1,0 +1,121 @@
+{
+  "as_of": "2026-12-13",
+  "unit": "INR crore per acre",
+  "releases": [
+    {
+      "id": "kokapet-2021",
+      "area": "Kokapet",
+      "label": "July 2021",
+      "first_session": "2021-07-15",
+      "reported_by": "2021-07-16",
+      "reserve": 25,
+      "sources": ["https://www.newindianexpress.com/cities/hyderabad/2021/Jul/16/hyderabad-kokapet-lands-going-once-twicesold-2330744.html","https://sadat.in/intelligence/hyderabad/neopolis-kokapet-plot-by-plot/"],
+      "plots": [
+        {"parcel":"kokapet-1","reported_high":42.2,"award":"unknown"},
+        {"parcel":"kokapet-2","reported_high":42.4,"award":"unknown"},
+        {"parcel":"kokapet-3","reported_high":36.4,"award":"unknown"},
+        {"parcel":"kokapet-4","reported_high":39.2,"award":"unknown"},
+        {"parcel":"kokapet-12","reported_high":37.8,"award":"unknown"},
+        {"parcel":"kokapet-13","reported_high":39.2,"award":"unknown"}
+      ]
+    },
+    {
+      "id": "kokapet-2023",
+      "area": "Kokapet",
+      "label": "August 2023",
+      "first_session": "2023-08-03",
+      "reported_by": "2023-08-04",
+      "reserve": 35,
+      "sources": ["https://www.hmda.gov.in/wp-content/uploads/2020/07/Kokapet.pdf","https://timesofindia.indiatimes.com/city/hyderabad/rs-100-crore-per-acre-neopolis-bid-smashes-realty-records/articleshow/102406323.cms","https://sadat.in/intelligence/hyderabad/neopolis-kokapet-plot-by-plot/"],
+      "plots": [
+        {"parcel":"kokapet-6","reported_high":73,"award":"unknown"},
+        {"parcel":"kokapet-7","reported_high":75.5,"award":"unknown"},
+        {"parcel":"kokapet-8","reported_high":68,"award":"registered","outcome_source":"https://bhvl.in/wp-content/uploads/2025/07/20-sale-deed.pdf"},
+        {"parcel":"kokapet-9","reported_high":75.25,"award":"unknown","note":"Weaker plot-rate provenance. The crosswalk corroborates it against HMDA’s release total."},
+        {"parcel":"kokapet-10","reported_high":100.75,"award":"unknown"},
+        {"parcel":"kokapet-11","reported_high":67.25,"award":"unknown"},
+        {"parcel":"kokapet-14","reported_high":70,"award":"unknown"}
+      ]
+    },
+    {
+      "id": "raidurg-2025-oct",
+      "area": "Raidurg",
+      "label": "October 2025",
+      "first_session": "2025-10-06",
+      "reported_by": "2025-10-07",
+      "reserve": 101,
+      "sources": ["https://timesofindia.indiatimes.com/city/hyderabad/record-prices-in-hyderabad-land-auctions-boost-real-estate-confidence/articleshow/124370854.cms"],
+      "plots": [
+        {"parcel":"raidurg-15a-2","reported_high":177,"award":"unknown"},
+        {"parcel":"raidurg-19","reported_high":141.5,"award":"unknown"}
+      ]
+    },
+    {
+      "id": "kokapet-2025",
+      "area": "Kokapet",
+      "label": "November–December 2025",
+      "first_session": "2025-11-24",
+      "reported_by": "2025-12-04",
+      "reserve": 99,
+      "sources": ["https://www.hmda.gov.in/wp-content/uploads/2020/07/HMDA_Neopolis_Phase-III.pdf","https://www.newindianexpress.com/cities/hyderabad/2025/Dec/03/hmda-expects-rs-5000-crore-from-neopolis-land-auctions","https://ntvtelugu.com/telangana-news/hyderabad/kokapet-neopolis-land-auction-ends-plot-19-sells-at-rs-131-cr-per-acre-plot-20-at-rs-118-cr-903753.html","https://sadat.in/intelligence/hyderabad/neopolis-kokapet-plot-by-plot/"],
+      "plots": [
+        {"parcel":"kokapet-17","reported_high":136.5,"award":"unknown"},
+        {"parcel":"kokapet-18","reported_high":137.25,"award":"unknown"},
+        {"parcel":"kokapet-15","reported_high":151.25,"award":"unknown"},
+        {"parcel":"kokapet-16","reported_high":147.75,"award":"unknown"},
+        {"parcel":"kokapet-19","reported_high":131,"award":"unknown"},
+        {"parcel":"kokapet-20","reported_high":118,"award":"unknown"}
+      ]
+    },
+    {
+      "id": "raidurg-2026-may-jun",
+      "area": "Raidurg",
+      "label": "May–June 2026",
+      "first_session": "2026-05-28",
+      "reported_by": "2026-06-02",
+      "reserve": 139,
+      "sources": ["https://www.newindianexpress.com/amp/story/states/telangana/2026/Jun/02/telangana-nets-rs-1038-crore-from-raidurg-land-e-auction","https://www.eauctionsindia.com/blog-details/telangana-government-set-to-auction-66-acres-of-prime-land-in-hyderabad"],
+      "plots": [
+        {"parcel":"raidurg-1a-and-1f","reported_high":237,"award":"unknown","note":"Two plot numbers offered together as one lot."},
+        {"parcel":"raidurg-p4","reported_high":204,"award":"unknown"}
+      ]
+    },
+    {
+      "id": "raidurg-2026-aug",
+      "area": "Raidurg",
+      "label": "August 2026",
+      "first_session": "2026-08-21",
+      "reported_by": "2026-08-29",
+      "reserve": 175,
+      "sources": ["https://www.newindianexpress.com/amp/story/states/telangana/2026/Aug/29/raidurg-plot-fetches-rs-269-cr-per-acre-in-hyderabad","https://telanganatoday.com/raidurg-auction-sees-rs-269-crore-per-acre-record-bid"],
+      "plots": [
+        {"parcel":"raidurg-p1","reported_high":264,"award":"first_payment_reported","outcome_source":"https://www.newindianexpress.com/amp/story/states/telangana/2026/Aug/29/raidurg-plot-fetches-rs-269-cr-per-acre-in-hyderabad"},
+        {"parcel":"raidurg-p2","reported_high":269,"award":"unknown"}
+      ]
+    },
+    {
+      "id": "kokapet-2026-sep",
+      "area": "Kokapet",
+      "label": "September 2026",
+      "first_session": "2026-09-09",
+      "reported_by": "2026-09-09",
+      "reserve": 120,
+      "sources": ["https://www.hmda.gov.in/wp-content/uploads/2020/07/E-Auction-Neopolis-and-Golden-Mile-1.pdf","https://www.deccanchronicle.com/southern-states/telangana/hmda-e-auctions-fetch-record-prices-1986217"],
+      "plots": [
+        {"parcel":"kokapet-17","reported_high":120,"award":"cancelled","outcome_source":"https://www.newindianexpress.com/cities/hyderabad/2026/Nov/28/no-takers-for-hmda-plots-at-neopolis-moosapet","note":"Single bid, later reported cancelled. Reoffered parcel from 2025."}
+      ]
+    },
+    {
+      "id": "kokapet-2026-nov",
+      "area": "Kokapet",
+      "label": "November 2026",
+      "first_session": "2026-11-27",
+      "reported_by": "2026-11-28",
+      "reserve": 120,
+      "sources": ["https://www.hmda.gov.in/wp-content/uploads/2020/07/Auction-November-2026MSTC-Event-IDs.pdf#page=2","https://www.newindianexpress.com/cities/hyderabad/2026/Nov/28/no-takers-for-hmda-plots-at-neopolis-moosapet"],
+      "plots": [
+        {"parcel":"kokapet-17","reported_high":null,"award":"no_bid","outcome_source":"https://www.newindianexpress.com/cities/hyderabad/2026/Nov/28/no-takers-for-hmda-plots-at-neopolis-moosapet","note":"The issuer schedule confirms this was Plot 17."}
+      ]
+    }
+  ]
+}

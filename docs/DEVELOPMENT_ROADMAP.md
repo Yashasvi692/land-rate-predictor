@@ -49,3 +49,7 @@ The catalog uses curated notices and result references. Add a new notice to the 
 The worksheet covers cash purchases with verified price basis, EMD treatment and standard installment terms. Enter an all-in budget, cumulative cash limits, explicit costs and expected exit proceeds. The calculator treats deposit and fee as cash due upfront, credits the deposit at the final payment, and uses early installment offsets for planning. Confirm actual working-day deadlines against the offer letter. Several historical and mixed-basis lots have incomplete terms and show the source record only.
 
 Run both phases with `python -B -m unittest discover -s tests -p "test_phase*.py" -v`. The Phase 2 cases cover the 110-lot match, IST deadlines, amendments, deduplication, reoffers, missing outcomes, conditional bid calculations and the versioned API.
+
+## Phase 3 historical benchmark
+
+The [benchmark report](./PHASE_3_BENCHMARK.md) records the Kokapet reproduction, Raidurg transfer tests, and Yapral resale decision. Run `python -B benchmark.py` to reproduce the table.

@@ -13,3 +13,6 @@ The Auctions tab shows the reviewed calendar, lot terms and cash bid worksheet. 
 | `docs/` | Specifications, roadmap and research notes |
 | `tests/` | Phase acceptance tests |
 | `server.py` and `resale.py` | HTTP entry point and reviewed data import |
+| `benchmark.py` | Reproduce the Phase 3 historical auction results and Yapral feasibility check |
+
+Run `python -B benchmark.py` to reproduce the [historical bid benchmark](docs/PHASE_3_BENCHMARK.md). Use `--format json` for detailed fold metrics.

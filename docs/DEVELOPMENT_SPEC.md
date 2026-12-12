@@ -2,6 +2,8 @@
 
 Use this specification and the [roadmap](./DEVELOPMENT_ROADMAP.md) for development. The [product proposal](./PRODUCT_SPEC.md) explains the original design. The [free-data audit](./FREE_DATA_AUDIT.md), [evidence ledger](../data/FREE_DATA_EVIDENCE.csv), and [Yapral pilot](./YAPRAL_RESALE_PILOT.md) record the observations behind it. Thresholds, budgets and effort estimates in these documents are proposed engineering and release targets.
 
+After the historical benchmark, use the [Phase 4 specification](./PHASE_4_SPEC.md) for resale intake, map behaviour and model release decisions. The [Phases 5–7 plan](./FUTURE_PHASES.md) defines expansion, issuer audits and public operation.
+
 ## 1. Product scope
 
 The map helps a buyer research land rates and a bidder evaluate an upcoming auction. The primary target is the **12-month change in registered resale consideration per unit of land** for a comparable vacant plot. The first class is privately resold vacant residential plots in Yapral revenue village. A current local estimate names what it estimates and its as-of date. Use Kapra/Vampuguda as the first proposed geographic test and a western market as the next one. Expand to additional residential areas and other land classes as data permits. Commercial sites, agricultural land, industrial land and multi-use development sites each need class-specific evidence.
@@ -76,7 +78,7 @@ The result identifies which of the reserve, next step, total budget, cash timing
 
 ## 7. Architecture and service contracts
 
-Phase 1 reuses the existing HTML/JavaScript map adapters and overview fallback. Python handles the review import and versioned snapshots, and the existing Python server can serve read endpoints for the pilot. Use SQLite for a single local reviewed store. At the auction beta, move to FastAPI, Pydantic and PostgreSQL/PostGIS for scheduled writes, spatial queries and versioned publish operations. Migrate the reviewed pilot data with a count and checksum reconciliation. Plan React, TypeScript and Vite when the auction filters and detail routes warrant shared interface components. Port the hover, click and fallback interactions before replacing the demo entry point. Run Python collection and model jobs separately from web requests. Pandas, scikit-learn and CatBoost cover the proposed CPU-based analysis. PostGIS can supply simplified GeoJSON in WGS84 for viewport queries. [PostGIS GeoJSON documentation](https://postgis.net/docs/ST_AsGeoJSON.html)
+The existing Python service, reviewed SQLite snapshots and HTML/JavaScript map adapters support the local pilot, auction beta and planned Phase 4 panel. Keep the overview fallback. For scheduled writes or spatial query volume beyond the pilot, plan FastAPI, Pydantic and PostgreSQL/PostGIS with count and checksum reconciliation before cutover. Plan React, TypeScript and Vite when the auction filters and detail routes warrant shared interface components. Port the hover, click and fallback interactions before replacing the demo entry point. Run Python collection and model jobs separately from web requests. Pandas, scikit-learn and CatBoost cover the proposed CPU-based analysis. PostGIS can supply simplified GeoJSON in WGS84 for viewport queries. [PostGIS GeoJSON documentation](https://postgis.net/docs/ST_AsGeoJSON.html)
 
 | Proposed versioned route | Interface |
 |---|---|

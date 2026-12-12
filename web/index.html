@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="google-maps-api-key" content="">
+  <meta name="theme-color" content="#104c42">
+  <title>Parcel Atlas · Hyderabad land rates</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="localities.js"></script>
+  <script defer src="overview-map.js"></script>
+  <script defer src="google-map.js"></script>
+  <script defer src="resale.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="topbar"><div class="topinner">
+    <a class="brand" href="./" aria-label="Parcel Atlas home"><span class="brandmark" aria-hidden="true"><i></i><i></i><i></i></span> Parcel Atlas</a>
+    <nav aria-label="Main"><a class="current" href="#explorer">Map explorer</a><button type="button" data-open="method">Methodology</button></nav>
+    <span class="city"><span data-icon="pin"></span> Hyderabad, India</span>
+  </div></header>
+  <main id="explorer">
+    <div class="breadcrumb"><span>India</span><span aria-hidden="true">/</span><span>Telangana</span><span aria-hidden="true">/</span><strong>Hyderabad</strong></div>
+    <div class="intro"><div><h1>Land rate explorer</h1><p>Explore Yapral’s registered plot sales and historical auction references from Hyderabad.</p></div>
+      <div class="datestamp"><span class="stamp-icon" data-icon="calendar"></span><div><small>Latest auction reference</small><b id="last-date">—</b></div></div>
+    </div>
+    <div class="workspace">
+      <section class="map-card card" aria-labelledby="map-title">
+        <div class="card-bar"><div class="bar-title"><span data-icon="layers"></span><h2 id="map-title">Locality map</h2></div>
+          <div class="switch" aria-label="Map provider"><button id="overview-toggle" aria-pressed="true">Overview</button><button id="google-toggle" aria-pressed="false">Google Maps</button></div>
+        </div>
+        <div class="map-stage">
+          <div id="overview-map" class="map-surface" aria-label="Interactive schematic map of Hyderabad"></div>
+          <div id="google-map" class="map-surface" aria-label="Google map of Hyderabad" hidden></div>
+          <div class="search-wrap"><div class="search-inner"><span data-icon="search"></span><input id="search" type="search" aria-label="Search covered localities" aria-controls="search-results" autocomplete="off" placeholder="Search localities…"></div><div id="search-results" class="search-results" hidden></div></div>
+          <div class="map-tools"><button data-action="zoom-in" title="Zoom in" aria-label="Zoom in"><span data-icon="plus"></span></button><button data-action="zoom-out" title="Zoom out" aria-label="Zoom out"><span data-icon="minus"></span></button><button data-action="fit" title="Fit localities" aria-label="Fit localities"><span data-icon="fit"></span></button></div>
+          <span id="schematic-label" class="schematic-label">Schematic map</span>
+        </div>
+        <div class="map-foot"><span class="map-hint"><span data-icon="cursor"></span> Hover to explore <i>·</i> Click or tap to pin</span><span class="units">₹ / sq yd</span></div>
+        <p id="map-message" class="map-message" role="status" hidden></p>
+      </section>
+      <aside class="report card" aria-label="Locality report">
+        <div id="report-head"></div>
+        <div id="report-body"></div>
+      </aside>
+    </div>
+    <section class="coverage" aria-labelledby="coverage-heading"><div class="coverage-head"><h2 id="coverage-heading">Covered localities</h2><span id="coverage-count"></span></div>
+      <div class="locality-grid" id="locality-grid"></div>
+    </section>
+  </main>
+  <dialog id="method" aria-labelledby="method-heading"><article><div class="dialog-head"><span class="dialog-icon" data-icon="book"></span><button class="icon-button" data-close aria-label="Close methodology"><span data-icon="close"></span></button></div>
+    <h2 id="method-heading">How to read the map</h2>
+    <h3>Yapral resale pilot</h3><p>The Yapral marker is an approximate locality point. The panel shows declared consideration, stamp values and dated registration extracts from a reviewed sample. Quarterly coverage describes the sample. Current and future resale estimates require more recent evidence.</p>
+    <h3>Latest auction reference</h3><p>For auction history, each pin represents a named plotted development. The figure is the latest average winning bid in our sources, expressed in rupees per square yard. Individual resales can differ, and a winning bid can be cancelled before payment. The listed asking rate, where available, is the average advertised plot price for the stated quarter. Square-foot rates are multiplied by nine to express them per square yard.</p>
+    <h3>Price trend and outlook</h3><p>The solid line connects reported auction averages. Different plots can sell in each round. The dashed line extends a scenario for one year from the latest observation. The flat baseline carries the last rate forward. Where at least three observations span a year, the historical-pace scenario extends the annualised change between the first and latest averages.</p>
+    <h3>Coverage and planning evidence</h3><p>Open Evidence for dated price sources and local planning context. Layout and infrastructure references help interpret the location. The scenarios assign no automatic price increase to a proposed project. Forecast accuracy has yet to be measured against later sales.</p>
+  </article></dialog>
+  <dialog id="settings" aria-labelledby="settings-heading"><form id="key-form"><div class="dialog-head"><span class="dialog-icon" data-icon="map"></span><button type="button" class="icon-button" data-close aria-label="Close Google Maps settings"><span data-icon="close"></span></button></div>
+    <h2 id="settings-heading">Connect Google Maps</h2><p>Use a browser key with the Maps JavaScript API enabled and restricted to this site's address. The key stays in this tab for the session and is sent to Google to load the map.</p>
+    <label for="map-key">Google Maps browser key</label><input id="map-key" type="password" autocomplete="off" spellcheck="false" required><p id="file-help" hidden>Open this app on localhost to use a website-restricted key. The overview also works directly from the file.</p>
+    <div class="dialog-actions"><a href="https://developers.google.com/maps/documentation/javascript/get-api-key" target="_blank" rel="noopener noreferrer">Key setup guide ↗</a><button class="primary">Load Google Maps</button></div>
+  </form></dialog>
+  <noscript>This map uses JavaScript. Enable it to explore locality prices and sources.</noscript>
+</body></html>

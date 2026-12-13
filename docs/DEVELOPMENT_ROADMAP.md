@@ -14,7 +14,7 @@ The primary product is a map of **current registered land rates and 12-month res
 | **6 · Expand auction coverage** | Audit additional issuers and land classes, reconcile their lots and follow complete releases to outcomes. | **A bidder can see which issuers and periods the calendar covers and how many lots have a verified outcome.** | Reconcile each batch with original notices. Award probability and conditional accepted price each need a prospective evaluation before release. |
 | **7 · Launch and operate** | Publish ward and eligible-area coverage, deploy the map and exercise source refresh and recovery. | **A public beta has measured coverage, access, performance and recovery results.** | Pass the operational checks. Apply the majority-city gate separately for each land class and valuation target. |
 
-The [Phase 4 specification](./PHASE_4_SPEC.md) defines the next implementation and its acceptance tests. The [Phases 5–7 delivery plan](./FUTURE_PHASES.md) divides the original expansion and operations milestone into independently verifiable releases. Auction source audits can proceed while resale data are being sought.
+The [final delivery specification](./PROJECT_COMPLETION_SPEC.md) sets the remaining scope for Phases 6 and 7. The project ends **5 February 2027 at 18:00 IST** with a public release, a reproducible local release or a documented decision to withhold release. The closing report records whether the forecasting, city coverage and public launch goals were met. [Phase 4 release rules](./PHASE_4_SPEC.md) · [Phase 5 delivery](./FUTURE_PHASES.md#phase-5-delivery)
 
 ## Order and effort
 

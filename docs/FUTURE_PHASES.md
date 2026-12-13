@@ -1,5 +1,7 @@
 # Hyderabad expansion and public launch · Phases 5–7
 
+The [final delivery specification](./PROJECT_COMPLETION_SPEC.md) sets the audit windows, milestones, acceptance checks and handoff for Phases 6 and 7. It takes precedence over the initial effort estimates and open-ended expansion plans below. Project work ends **5 February 2027 at 18:00 IST**.
+
 The original roadmap grouped expansion and operations in Phase 5. This plan gives geographic replication, auction coverage and public operation separate milestones. The primary measure of progress is where a visitor can inspect a defensible current registered rate or 12-month resale range. Auction discovery covers the wider Hyderabad Metropolitan Region and can expand while resale records are being sought. The data budget stays at zero. [Phase 4 specification](./PHASE_4_SPEC.md) · [Product scope](./PRODUCT_SPEC.md)
 
 | Phase | Entry and parallel work | Exit deliverable |

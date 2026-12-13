@@ -75,3 +75,42 @@ test('a service failure or mismatched evidence is handled as a load error', asyn
   const panel = resalePanel(async () => ({ok: true, json: async () => mismatched}));
   await assert.rejects(panel.fetchEvidence(), /Incomplete Yapral snapshot/);
 });
+
+function publishedFixture() {
+  return {
+    status: 'published', as_of: '2026-12-10', valid_through: '2026-12-31', comparable_count: 18,
+    latest_comparable_date: '2026-07-10', size_band_sq_yd: [250, 350],
+    estimate: {point: 42000, lower: 39000, upper: 45000, interval_pct: 80},
+    sources: [{url: 'https://example.test/deed', locator: 'Synthetic deed'}],
+    evaluation: {
+      mdape_pct: 8, baseline_mdape_pct: 10, baseline: 'Comparable median', median_absolute_error_inr: 1800,
+      interval_coverage_pct: 80, scored_count: 20, test_start: '2024-01-01', test_end: '2024-03-31',
+      report_url: 'https://example.test/evaluation', prospective_report_url: 'https://example.test/prospective',
+    },
+  };
+}
+
+test('a published current rate and dated validation can appear independently', () => {
+  const view = structuredClone(snapshot);
+  view.audit.current_rate = publishedFixture();
+  const html = resalePanel().render(view, format);
+  assert.match(html, /Current registered rate<\/span><strong>₹42,000/);
+  assert.match(html, /80% range ₹39,000–₹45,000/);
+  assert.match(html, /18 comparable plots. Latest sale 10 Jul 2026/);
+  assert.match(html, /80% interval coverage across 20 held-out observations/);
+  assert.match(html, /https:\/\/example\.test\/evaluation/);
+  assert.match(html, /12-month resale trend<\/span><strong>Insufficient comparable quarters/);
+});
+
+test('a published trend shows its target quarter and an expired tile hides its number', () => {
+  const view = structuredClone(snapshot);
+  view.audit.current_rate = {...publishedFixture(), status: 'stale', message: 'Estimate expired'};
+  const trend = publishedFixture();
+  Object.assign(trend.estimate, {point: 44100, change_pct: '5.00', origin_quarter: '2026-Q4', target_quarter: '2027-Q4'});
+  view.audit.resale_12m = trend;
+  const html = resalePanel().render(view, format);
+  assert.match(html, /Current registered rate<\/span><strong>Estimate expired/);
+  assert.doesNotMatch(html, /₹42,000/);
+  assert.match(html, /12-month resale trend<\/span><strong>₹44,100/);
+  assert.match(html, /\+5% · 2026-Q4 to 2027-Q4/);
+});

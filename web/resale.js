@@ -10,6 +10,7 @@
     family_gift: 'Family gift', development_agreement: 'Development agreement'
   };
   const units = {sq_yd: 'sq yd', sq_ft: 'sq ft', acre: 'acres'};
+  const titles = {current_rate: 'Current registered rate', resale_12m: '12-month resale trend'};
 
   async function fetchEvidence(signal) {
     const response = await fetch('/api/v1/areas/yapral/evidence', {signal, cache: 'no-store'});
@@ -25,8 +26,45 @@
     return snapshot;
   }
 
-  function render(snapshot, {escape, money, formatDate, link}) {
-    const displayNumber = value => Number(value).toLocaleString('en-IN', {maximumFractionDigits: 4});
+  const displayNumber = value => Number(value).toLocaleString('en-IN', {maximumFractionDigits: 4});
+  const signedPercent = value => new Intl.NumberFormat('en-IN', {
+    style: 'percent', signDisplay: 'exceptZero', maximumFractionDigits: 2
+  }).format(Number(value) / 100);
+
+  function renderTargets(audit, {escape, money, formatDate, link}) {
+    const validation = [];
+    const cards = Object.entries(titles).map(([key, title]) => {
+      const target = audit[key];
+      if (target.status !== 'published' || !target.estimate) {
+        return '<div><span>' + title + '</span><strong>' + escape(target.message) + '</strong></div>';
+      }
+      const {estimate, evaluation} = target;
+      const details = estimate.target_quarter
+        ? signedPercent(estimate.change_pct) + ' · ' + escape(estimate.origin_quarter) + ' to ' + escape(estimate.target_quarter)
+        : 'As of ' + formatDate(target.as_of);
+      const sources = target.sources.map(source => '<li>' + link(source.url, source.locator) + '</li>').join('');
+      validation.push('<details class="resale-coverage"><summary>' + title + ' validation</summary>' +
+        '<p class="note">Vacant residential reference plot · ' + target.size_band_sq_yd.map(displayNumber).join('–') +
+        ' sq yd. ' + escape(target.comparable_count) + ' comparable plots. Latest sale ' + formatDate(target.latest_comparable_date) + '.</p>' +
+        '<p class="note">Median percentage error ' + displayNumber(evaluation.mdape_pct) + '% · ' +
+        displayNumber(evaluation.baseline_mdape_pct) + '% for ' + escape(evaluation.baseline) +
+        '. Median absolute error ' + money(evaluation.median_absolute_error_inr) + '/sq yd.</p>' +
+        '<p class="note">' + displayNumber(evaluation.interval_coverage_pct) + '% interval coverage across ' +
+        escape(evaluation.scored_count) + ' held-out observations from ' + formatDate(evaluation.test_start) + ' to ' +
+        formatDate(evaluation.test_end) + '.</p>' +
+        '<div class="resale-validation-links">' + link(evaluation.report_url, 'Evaluation report') +
+        link(evaluation.prospective_report_url, 'Prospective review') + '</div>' +
+        '<ul class="resale-validation-links">' + sources + '</ul></details>');
+      return '<div class="published-estimate"><span>' + title + '</span>' +
+        '<strong>' + money(estimate.point) + '<small>/sq yd</small></strong>' +
+        '<p>' + details + '</p><p>' + escape(estimate.interval_pct) + '% range ' +
+        money(estimate.lower) + '–' + money(estimate.upper) + '</p></div>';
+    });
+    return '<div class="resale-status">' + cards.join('') + '</div>' + validation.join('');
+  }
+
+  function render(snapshot, format) {
+    const {escape, money, formatDate, link} = format;
     function card(row) {
       const price = row.price_kind === 'sale_deed' && row.consideration_inr
         ? '<dl class="resale-facts"><div><dt>Declared consideration</dt><dd>' + money(row.consideration_inr) + '</dd></div>' +
@@ -40,7 +78,7 @@
         '</p><p class="resale-source">' + link(row.source_url, 'Registration extract · ' + row.source_locator) +
         '</p></article>';
     }
-    const {summary, current_rate: current, resale_12m: trend, coverage} = snapshot.audit;
+    const {summary, coverage} = snapshot.audit;
     const candidateIds = new Set(summary.candidate_observation_ids);
     const candidates = snapshot.observations.filter(row => candidateIds.has(row.id));
     const supporting = snapshot.observations.filter(row => !candidateIds.has(row.id));
@@ -58,8 +96,7 @@
       ? 'Vacancy is unverified for ' + escape(summary.unverified_vacancy) + ' of ' + escape(summary.candidate_histories) + ' candidate histories.'
       : 'Vacancy is confirmed for ' + escape(summary.confirmed_vacant_candidates) + ' candidate histories.';
     return '<p class="resale-class">Vacant residential plot resale</p>' +
-      '<div class="resale-status"><div><span>Current registered rate</span><strong>' + escape(current.message) + '</strong></div>' +
-      '<div><span>12-month resale trend</span><strong>' + escape(trend.message) + '</strong></div></div>' +
+      '<div id="resale-estimates">' + renderTargets(snapshot.audit, format) + '</div>' +
       '<dl class="resale-summary"><div><dt>Candidate histories</dt><dd>' + escape(summary.candidate_histories) + '</dd></div>' +
       '<div><dt>Observed quarters</dt><dd>' + summary.observed_quarters.length + ' of ' + escape(summary.reviewed_quarters) + '</dd></div>' +
       '<div><dt>Latest candidate sale</dt><dd>' + escape(latest) + '</dd></div></dl>' +
@@ -78,5 +115,5 @@
       '<p class="note">' + link(snapshot.area.locationSource, 'Approximate locality point source') + '</p>';
   }
 
-  window.yapralResale = {area, fetchEvidence, render};
+  window.yapralResale = {area, fetchEvidence, render, renderTargets};
 })();

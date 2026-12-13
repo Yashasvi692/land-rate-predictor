@@ -12,6 +12,7 @@ from urllib.parse import parse_qs, urlsplit
 import auctions
 import resale
 import resale_audit
+import resale_releases
 
 ROOT = Path(__file__).resolve().parent
 HOST = "127.0.0.1"
@@ -160,9 +161,12 @@ class Site(BaseHTTPRequestHandler):
 
     def serve_resale(self, send_body, *, estimates_only=False):
         try:
-            snapshot = resale.read_snapshot(resale.DB)
-            audit = resale_audit.audit_snapshot(snapshot)
-            body = audit if estimates_only else {**snapshot, "audit": audit}
+            snapshot, audit = resale_releases.estimates(resale.DB)
+            body = audit if estimates_only else {
+                **snapshot, "audit": audit,
+                "current_rate_status": audit["current_rate"]["status"],
+                "forecast_status": audit["resale_12m"]["status"],
+            }
             status = HTTPStatus.OK
         except (OSError, sqlite3.Error, ValueError, KeyError, TypeError):
             body = {"error": "Yapral evidence is temporarily unavailable"}

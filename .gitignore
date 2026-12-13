@@ -1,3 +1,4 @@
 .env
 __pycache__/
 resale.sqlite3*
+auction_shadow.sqlite3*

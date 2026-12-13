@@ -37,6 +37,7 @@
   let active = pilot.area.id;
   let pilotSnapshot;
   let pilotRequest;
+  let pilotRefresh;
   let pilotFailed = false;
   let pinned = null;
   let tab = 'trend';
@@ -86,38 +87,67 @@
     return '<div class="evidence-list" tabindex="0" aria-label="Price and planning references">'+sales.concat(context).join('')+'</div><p class="note">'+escape(place.note)+'</p>';
   }
 
-  function renderPilotBody() {
+  function renderPilotBody(updateEstimates = false) {
+    const body = $('report-body');
+    const retry = '<button id="retry-pilot" type="button" class="primary">Retry evidence</button>';
     if (pilotSnapshot) {
-      $('report-body').innerHTML = pilot.render(pilotSnapshot, {escape, money, formatDate, link});
+      const format = {escape, money, formatDate, link};
+      const audit = {...pilotSnapshot.audit};
+      if (pilotRequest || pilotFailed) {
+        for (const key of ['current_rate', 'resale_12m']) {
+          if (audit[key].status === 'published') {
+            audit[key] = {
+              status: 'review_required', estimate: null,
+              message: pilotFailed ? 'Could not confirm the latest estimate' : 'Checking release status…'
+            };
+          }
+        }
+      }
+      if (updateEstimates && $('resale-estimates')) {
+        $('resale-estimates').innerHTML = pilot.renderTargets(audit, format);
+      } else {
+        body.innerHTML = pilot.render({...pilotSnapshot, audit}, format) + '<div id="resale-feedback"></div>';
+      }
+      $('resale-feedback').innerHTML = pilotFailed
+        ? '<p class="note resale-load" role="status">Could not refresh Yapral. The dated sales are from the last successful load.</p>' + retry
+        : '';
     } else if (pilotFailed) {
       const help = location.protocol === 'file:' ? ' Start the local server to load the evidence.' : '';
-      $('report-body').innerHTML = '<p class="note resale-load" role="status">Yapral evidence could not be loaded.' + help + '</p>' +
-        '<button id="retry-pilot" type="button" class="primary">Retry evidence</button>';
+      body.innerHTML = '<p class="note resale-load" role="status">Yapral evidence could not be loaded.' + help + '</p>' + retry;
     } else {
-      $('report-body').innerHTML = '<p class="note resale-load" role="status">Loading Yapral evidence…</p>';
+      body.innerHTML = '<p class="note resale-load" role="status">Loading Yapral evidence…</p>';
     }
   }
 
   async function loadPilot() {
     if (pilotRequest || active !== pilot.area.id) return;
+    clearTimeout(pilotRefresh);
     const request = new AbortController();
+    const previous = pilotSnapshot?.snapshot_id;
+    const timeout = setTimeout(() => request.abort(), 10000);
     pilotRequest = request;
     pilotFailed = false;
-    renderPilotBody();
+    renderPilotBody(Boolean(previous));
     try {
       const snapshot = await pilot.fetchEvidence(request.signal);
       if (pilotRequest === request) pilotSnapshot = snapshot;
     } catch {
       if (pilotRequest === request) pilotFailed = true;
     } finally {
+      clearTimeout(timeout);
       if (pilotRequest === request) {
         pilotRequest = undefined;
-        renderPilotBody();
+        renderPilotBody(Boolean(previous && previous === pilotSnapshot?.snapshot_id));
+        if (!pilotFailed && !document.hidden &&
+            ['current_rate', 'resale_12m'].some(key => pilotSnapshot.audit[key].status === 'published')) {
+          pilotRefresh = setTimeout(loadPilot, 60000);
+        }
       }
     }
   }
 
   function leavePilot() {
+    clearTimeout(pilotRefresh);
     pilotRequest?.abort();
     pilotRequest = undefined;
     pilotSnapshot = undefined;
@@ -245,6 +275,11 @@
     $('report-body').focus({preventScroll:true});
     loadPilot();
   });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) clearTimeout(pilotRefresh);
+    else if (pilotSnapshot) loadPilot();
+  });
+  window.addEventListener('pageshow', event => { if (event.persisted) loadPilot(); });
 
   function buildCoverage() {
     $('locality-grid').innerHTML = localities.map(place => {

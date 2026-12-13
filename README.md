@@ -22,3 +22,5 @@ Run `python -B benchmark.py` to reproduce the [historical bid benchmark](docs/PH
 Run `python -B resale_audit.py --as-of 2026-12-13` to reproduce the [Phase 4 Yapral evidence decision](docs/YAPRAL_PHASE_4_AUDIT.md). Add `--database resale.sqlite3` to inspect a reviewed local snapshot.
 
 Run `python -B resale_audit.py --area kapra-vampuguda --as-of 2026-12-13` to reproduce the [Kapra/Vampuguda audit](docs/KAPRA_VAMPUGUDA_RESALE_AUDIT.md).
+
+Run `python -B resale_releases.py status` to inspect the decisions from the local evidence store. The [Phase 4 runbook](docs/PHASE_4_RELEASE_AND_RESEARCH.md) covers model release controls and the local auction research recorder.

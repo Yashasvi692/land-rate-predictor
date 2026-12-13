@@ -6,6 +6,8 @@ The primary unit is ₹/sq yd for privately resold vacant residential plots in Y
 
 The initial [Yapral audit and map delivery](./YAPRAL_PHASE_4_AUDIT.md) records the source checks, intake results and tests for the two evidence states.
 
+The [release and prospective research runbook](./PHASE_4_RELEASE_AND_RESEARCH.md) records the readiness decisions and operator commands.
+
 ## 1. What a visitor should see
 
 | Selection | Required behaviour |

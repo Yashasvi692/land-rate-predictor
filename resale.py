@@ -28,6 +28,7 @@ FIELDS = (
     "review_state", "vacancy", "source_url", "source_locator", "note",
 )
 KINDS = {"sale_deed", "sale_agreement", "family_gift", "development_agreement"}
+SQ_YD_FACTORS = {"sq_yd": Decimal(1), "sq_ft": Decimal(1) / Decimal(9), "acre": Decimal(4840)}
 
 
 def quarter(day):
@@ -80,8 +81,7 @@ def parse_row(row):
     area = number(row["area"], "area")
     consideration = number(row["consideration_inr"], "consideration", allow_zero=True)
     number(row["stamp_value_inr"], "stamp value", allow_zero=True)
-    factors = {"sq_yd": Decimal(1), "sq_ft": Decimal(1) / Decimal(9), "acre": Decimal(4840)}
-    if (area is None and row["area_unit"]) or (area is not None and row["area_unit"] not in factors):
+    if (area is None and row["area_unit"]) or (area is not None and row["area_unit"] not in SQ_YD_FACTORS):
         raise ValueError("Area must include a supported unit: sq_yd, sq_ft or acre")
     if row["parent_parcel_id"] == row["parcel_id"]:
         raise ValueError("A parcel cannot be its own parent")
@@ -91,7 +91,7 @@ def parse_row(row):
         raise ValueError("A candidate needs a non-improved sale deed, positive extent and consideration")
     rate = None
     if row["price_kind"] == "sale_deed" and area and consideration:
-        rate = str((consideration / (area * factors[row["area_unit"]])).quantize(
+        rate = str((consideration / (area * SQ_YD_FACTORS[row["area_unit"]])).quantize(
             Decimal("0.01"), rounding=ROUND_HALF_UP
         ))
     return {**row, "quarter": quarter(day), "rate_inr_per_sq_yd": rate}
@@ -159,7 +159,7 @@ def build_snapshot(path, through, complete_quarters=(), *, area=AREA):
 
 
 def snapshot_payload(snapshot):
-    payload = json.dumps(snapshot, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    payload = json.dumps(snapshot, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False)
     return sha256(payload.encode("utf-8")).hexdigest(), payload
 
 
@@ -190,15 +190,19 @@ def publish(database, snapshot, *, seed_only=False):
     return digest, True
 
 
-def read_snapshot(database=DB):
-    with closing(sqlite3.connect(database.resolve().as_uri() + "?mode=ro", uri=True)) as connection:
-        row = connection.execute("""
-            SELECT snapshots.id, payload
-            FROM active_snapshot JOIN snapshots ON snapshots.id = active_snapshot.id
-        """).fetchone()
+def active_snapshot(connection):
+    row = connection.execute("""
+        SELECT snapshots.id, payload
+        FROM active_snapshot JOIN snapshots ON snapshots.id = active_snapshot.id
+    """).fetchone()
     if row is None:
         raise ValueError("No published Yapral snapshot")
-    return {"snapshot_id": row[0], **json.loads(row[1])}
+    return {**json.loads(row[1]), "snapshot_id": row[0]}
+
+
+def read_snapshot(database=DB):
+    with closing(sqlite3.connect(database.resolve().as_uri() + "?mode=ro", uri=True)) as connection:
+        return active_snapshot(connection)
 
 
 def seed():

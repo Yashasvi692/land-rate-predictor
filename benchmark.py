@@ -94,14 +94,17 @@ def prior_release(releases, target, area):
     return None, []
 
 
-def metric(prediction, actuals):
-    errors = [prediction - actual for actual in actuals]
+def score_pairs(pairs):
+    errors = [(prediction - actual, actual) for prediction, actual in pairs]
     return {
-        "prediction": prediction,
-        "mdape_pct": median(abs(error) / actual * 100 for error, actual in zip(errors, actuals)),
-        "median_absolute_error": median(map(abs, errors)),
-        "median_signed_error": median(errors),
+        "mdape_pct": median(abs(error) / actual * 100 for error, actual in errors),
+        "median_absolute_error": median(abs(error) for error, _ in errors),
+        "median_signed_error": median(error for error, _ in errors),
     }
+
+
+def metric(prediction, actuals):
+    return {"prediction": prediction, **score_pairs([(prediction, actual) for actual in actuals])}
 
 
 def evaluate(releases):

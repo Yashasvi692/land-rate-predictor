@@ -19,6 +19,25 @@ The [Ameenapur comparison](./AMEENAPUR_RESALE_AUDIT.md) records the first wester
 
 **Acceptance and tests.** Use `tests/test_phase5.py` for ambiguous place names, overlapping boundaries, a shared parcel across splits, a sparse western locality and a locality that qualifies only for its current rate. Reproduce the report from a frozen snapshot. Verify selecting either side of a test boundary shows the correct status and geometry precision. A sourced decision to withhold is a valid matrix entry. [Pilot locations](./YAPRAL_RESALE_PILOT.md)
 
+### Phase 5 delivery
+
+The map compares Yapral, Kapra/Vampuguda and Ameenapur. The matrix and evidence endpoints use the same release decision for each target. The live map reads each area's active SQLite store or its checked-in evidence sample. It reports the snapshot ID, sample window, unknown quarters, source links and any held-out evaluation dates. The frozen CLI matrix uses the three checked-in snapshots. The reviewed samples still support a decision to withhold both estimates in each area.
+
+When a reviewed Ameenapur batch is available, add a final `area_id` column with `ameenapur` in every row of the reviewed CSV. Use `python -B resale.py --area ameenapur import reviewed.csv --through YYYY-Qn` to update its separate store. Use `python -B resale_releases.py --area ameenapur status` to review its release decisions. Kapra/Vampuguda uses `kapra-vampuguda`. Imported records and their reviews belong to one area. [Release criteria and operator controls](./PHASE_4_RELEASE_AND_RESEARCH.md)
+
+The location registry versions the three approximate markers. All three names refer to places in the Hyderabad core. The administrative ward labels are references. A verified intersection with the deed geography and its applicable land-use mask is still needed for a ward or area coverage calculation. The coordinate lookup accepts versioned boundaries and returns all matches at overlaps. The current public registry contains points only, so selecting nearby coordinates cannot claim the resale evidence. Tests exercise boundary sides, overlaps and holes with synthetic geometries. [State core-region map](https://sgf.telangana.gov.in/Assets/ADMIN_NEW_COMMISINERATES_MAP_FINAL.pdf#page=1) · [Ward notification](https://www.thehansindia.com/pdf_upload/gomsno292-zones-circles-ghmc-2220-1611869.pdf#page=2)
+
+The Kapra result identifies Medchal–Malkajgiri explicitly because another Vampuguda is in Kadthal. The Kapra marker uses the Wampugudem locality reference, and the Ameenapur marker uses the Ameenpur settlement reference. Each evidence panel links to the location and the available deed entries. [Kapra anchor](https://www.fallingrain.com/world/IN/02/Wampugudem.html) · [Kadthal place record](https://www.geonames.org/10475481/vampuguda.html) · [Ameenapur anchor](https://mapcarta.com/N5605051509)
+
+```sh
+python -B resale_coverage.py --as-of 2026-12-13
+python -B resale_transfer.py --holdout ameenapur --as-of 2026-12-13
+python -B -m unittest discover -s tests -p 'test_phase5.py' -v
+node --test tests/test_phase5_map.js
+```
+
+The checked-in public samples yield no real transfer scores. The current-rate comparison can run offline against a prepared JSON experiment with `python -B resale_transfer.py --experiment reviewed.json --as-of YYYY-MM-DD`. Its `plan` names `training_areas`, `holdout_area`, `land_class`, `size_band_sq_yd`, `frozen_on`, `trained_through`, `calibrated_through`, `test_start`, `test_end` and the `minimum_groups` for `fit`, `calibration`, `local_baseline` and `test`. Its `observations` use the reviewed deed fields, with `area_id`, `land_class`, `first_public_on`, de-identified `independent_group` and approved `reuse.storage` and `reuse.analysis`. Use canonical parcel and parent identifiers across areas. A deed attributed to multiple areas and a linked holding that spans splits are excluded. The report records the input hash, split record IDs and errors for transferred and prior local medians on the same later sales. Publication still needs the Phase 4 review and prospective checks. Actual 12-month evaluation needs an eligible series with enough year-apart observations. [Split and boundary acceptance tests](../tests/test_phase5.py) · [Map tests](../tests/test_phase5_map.js)
+
 ## Phase 6 · Auction breadth and outcomes
 
 1. **Audit sources in batches.** Start with the existing HMDA release as a control, then add Telangana Housing Board and TGIIC auction notices. Next assess bank, tribunal, insolvency and publicly advertised private auctions where the original issuer and reuse terms can be verified. Give each source a monitoring period, coverage status, last successful check and original notice link. Offer citation-only access where required.

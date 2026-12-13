@@ -1,4 +1,4 @@
-"""Import reviewed Yapral records and serve the active local evidence snapshot."""
+"""Import reviewed plot records and serve the active local evidence snapshots."""
 import argparse
 import csv
 from contextlib import closing
@@ -21,6 +21,21 @@ AREA = {
     "id": "yapral", "name": "Yapral", "areaLabel": "Alwal mandal · Medchal–Malkajgiri",
     "lat": 17.50305, "lng": 78.5408, "precision": "Approximate locality point",
     "locationSource": "https://mapcarta.com/15237788",
+}
+AREAS = {
+    "yapral": AREA,
+    "kapra-vampuguda": {
+        "id": "kapra-vampuguda", "name": "Kapra/Vampuguda",
+        "areaLabel": "Vampuguda locality · Kapra mandal · Medchal–Malkajgiri",
+        "precision": "Locality matched through deed references",
+        "locationSource": "https://medchal-malkajgiri.telangana.gov.in/village-panchayats/",
+    },
+    "ameenapur": {
+        "id": "ameenapur", "name": "Ameenapur",
+        "areaLabel": "Ameenapur revenue village · Ameenapur mandal · Sangareddy",
+        "precision": "Revenue village matched through deed references",
+        "locationSource": "https://www.hmda.gov.in/wp-content/uploads/2020/07/Stray-Bits-Layout-02-11-2026.pdf#page=8",
+    },
 }
 FIELDS = (
     "id", "parcel_id", "parent_parcel_id", "plot", "surveys", "registered_date",
@@ -109,7 +124,7 @@ def latest_candidates(observations, periods):
     return sorted(latest_by_parcel.values(), key=lambda row: (row["registered_date"], row["id"]), reverse=True)
 
 
-def build_snapshot(path, through, complete_quarters=(), *, area=AREA):
+def build_snapshot(path, through, complete_quarters=(), *, area=AREA, require_area=False):
     window = quarters(through)
     complete = set(complete_quarters)
     if complete - set(window):
@@ -118,12 +133,18 @@ def build_snapshot(path, through, complete_quarters=(), *, area=AREA):
     parent_by_parcel = {}
     with path.open(encoding="utf-8-sig", newline="") as handle:
         reader = csv.DictReader(handle, strict=True)
-        if tuple(reader.fieldnames or ()) != FIELDS:
-            raise ValueError("CSV columns must match yapral-sales.csv")
+        fields = tuple(reader.fieldnames or ())
+        if fields not in (FIELDS, (*FIELDS, "area_id")):
+            raise ValueError("CSV columns must match yapral-sales.csv with an optional final area_id column")
+        tagged = "area_id" in fields
+        if require_area and not tagged:
+            raise ValueError("Include the reviewed area_id for every row in this area")
         for raw in reader:
             try:
                 if None in raw:
                     raise ValueError("Extra CSV cell")
+                if tagged and (raw.pop("area_id") or "").strip() != area["id"]:
+                    raise ValueError(f"Reviewed area_id must match {area['id']}")
                 record = parse_row(raw)
                 if record["id"] in records:
                     raise ValueError(f"Duplicate evidence ID: {record['id']}")
@@ -163,6 +184,10 @@ def snapshot_payload(snapshot):
     return sha256(payload.encode("utf-8")).hexdigest(), payload
 
 
+def area_database(database, area_id):
+    return database if area_id == AREA["id"] else database.with_name(f"{database.stem}-{area_id}{database.suffix}")
+
+
 def publish(database, snapshot, *, seed_only=False):
     digest, payload = snapshot_payload(snapshot)
     with closing(sqlite3.connect(database)) as connection, connection:
@@ -179,9 +204,15 @@ def publish(database, snapshot, *, seed_only=False):
                 id TEXT NOT NULL REFERENCES snapshots(id)
             )
         """)
-        previous = connection.execute("SELECT id FROM active_snapshot WHERE slot = 1").fetchone()
+        previous = connection.execute("""
+            SELECT snapshots.id, snapshots.payload
+            FROM active_snapshot JOIN snapshots ON snapshots.id = active_snapshot.id
+            WHERE active_snapshot.slot = 1
+        """).fetchone()
         if previous and (seed_only or previous[0] == digest):
             return previous[0], False
+        if previous and json.loads(previous[1])["area"]["id"] != snapshot["area"]["id"]:
+            raise ValueError("The active store belongs to a different resale area")
         connection.execute("INSERT OR IGNORE INTO snapshots VALUES (?, ?)", (digest, payload))
         connection.execute("""
             INSERT INTO active_snapshot VALUES (1, ?)
@@ -212,7 +243,8 @@ def seed():
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--database", type=Path, default=DB)
+    parser.add_argument("--database", type=Path)
+    parser.add_argument("--area", choices=AREAS, default=AREA["id"])
     subcommands = parser.add_subparsers(dest="command", required=True)
     load = subcommands.add_parser("import", help="Publish a complete reviewed CSV snapshot")
     load.add_argument("csv", type=Path)
@@ -221,12 +253,14 @@ def main():
                       help="Quarter with a verified complete extract in this batch. Repeat as needed.")
     subcommands.add_parser("report", help="Print the active snapshot and quarterly counts as JSON")
     args = parser.parse_args()
+    database = args.database or area_database(DB, args.area)
     try:
         if args.command == "report":
-            print(json.dumps(read_snapshot(args.database), indent=2, ensure_ascii=True))
+            print(json.dumps(read_snapshot(database), indent=2, ensure_ascii=True))
         else:
-            data = build_snapshot(args.csv, args.through, args.complete_quarter)
-            digest, changed = publish(args.database, data)
+            data = build_snapshot(args.csv, args.through, args.complete_quarter, area=AREAS[args.area],
+                                  require_area=args.area != AREA["id"])
+            digest, changed = publish(database, data)
             print(f"{'Published' if changed else 'Already published'} {digest}")
             print(f"{data['candidate_count']} candidate histories in "
                   f"{data['observed_quarters']} of {len(data['coverage'])} quarters")

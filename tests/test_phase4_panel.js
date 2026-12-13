@@ -18,7 +18,7 @@ const snapshot = JSON.parse(execFileSync('python', ['-B', '-c', [
 function resalePanel(fetch) {
   const context = {window: {}, fetch};
   vm.runInNewContext(moduleCode, context);
-  return context.window.yapralResale;
+  return context.window.resalePanel;
 }
 
 const escape = value => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('"', '&quot;');
@@ -66,14 +66,14 @@ test('the map requests an uncached snapshot and supplies the selection cancellat
     assert.equal(options.signal, controller.signal);
     return {ok: true, json: async () => snapshot};
   });
-  assert.equal(await panel.fetchEvidence(controller.signal), snapshot);
+  assert.equal(await panel.fetchEvidence('yapral', controller.signal), snapshot);
 });
 
 test('a service failure or mismatched evidence is handled as a load error', async () => {
-  await assert.rejects(resalePanel(async () => ({ok: false})).fetchEvidence(), /evidence is unavailable/);
+  await assert.rejects(resalePanel(async () => ({ok: false})).fetchEvidence('yapral'), /evidence is unavailable/);
   const mismatched = {...snapshot, audit: {...snapshot.audit, snapshot_id: 'older-snapshot'}};
   const panel = resalePanel(async () => ({ok: true, json: async () => mismatched}));
-  await assert.rejects(panel.fetchEvidence(), /Incomplete Yapral snapshot/);
+  await assert.rejects(panel.fetchEvidence('yapral'), /Incomplete or mismatched resale snapshot/);
 });
 
 function publishedFixture() {

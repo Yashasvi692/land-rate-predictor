@@ -2,8 +2,11 @@
   'use strict';
 
   const $ = id => document.getElementById(id);
-  const pilot = window.yapralResale;
-  const localities = [pilot.area, ...window.landLocalities];
+  const resale = window.resalePanel;
+  const catalog = JSON.parse($('resale-areas').textContent);
+  const resaleAreas = catalog.length ? catalog : [resale.fallbackArea];
+  const resaleIds = new Set(resaleAreas.map(area => area.id));
+  const localities = [...resaleAreas, ...window.landLocalities];
   const byId = new Map(localities.map(place => [place.id, place]));
   const money = value => '₹' + Math.round(value).toLocaleString('en-IN');
   const asDate = value => new Date(value + 'T00:00:00Z');
@@ -12,6 +15,7 @@
   const latest = place => place.observations?.at(-1);
   const escape = value => String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
   const link = (url, title) => '<a href="' + escape(url) + '" target="_blank" rel="noopener noreferrer">' + escape(title) + ' ↗</a>';
+  const format = {escape, money, formatDate, link};
   const icons = {
     pin:'<path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>',
     layers:'<path d="m3 7 9-5 9 5-9 5-9-5Zm0 5 9 5 9-5M3 17l9 5 9-5"/>',
@@ -34,11 +38,15 @@
     });
   }
 
-  let active = pilot.area.id;
-  let pilotSnapshot;
-  let pilotRequest;
-  let pilotRefresh;
-  let pilotFailed = false;
+  let active = resaleAreas[0].id;
+  let resaleSnapshot;
+  let resaleRequest;
+  let resaleRefresh;
+  let resaleFailed = false;
+  let coverageLoading = false;
+  let locationRequest;
+  let emptyMessage = '';
+  let ambiguousSearch = false;
   let pinned = null;
   let tab = 'trend';
   let controller;
@@ -87,71 +95,73 @@
     return '<div class="evidence-list" tabindex="0" aria-label="Price and planning references">'+sales.concat(context).join('')+'</div><p class="note">'+escape(place.note)+'</p>';
   }
 
-  function renderPilotBody(updateEstimates = false) {
+  function renderResaleBody(place, updateEstimates = false) {
     const body = $('report-body');
-    const retry = '<button id="retry-pilot" type="button" class="primary">Retry evidence</button>';
-    if (pilotSnapshot) {
-      const format = {escape, money, formatDate, link};
-      const audit = {...pilotSnapshot.audit};
-      if (pilotRequest || pilotFailed) {
+    const name = escape(place.name);
+    const retry = '<button id="retry-resale" type="button" class="primary">Retry evidence</button>';
+    if (resaleSnapshot) {
+      const audit = {...resaleSnapshot.audit};
+      if (resaleRequest || resaleFailed) {
         for (const key of ['current_rate', 'resale_12m']) {
           if (audit[key].status === 'published') {
             audit[key] = {
               status: 'review_required', estimate: null,
-              message: pilotFailed ? 'Could not confirm the latest estimate' : 'Checking release status…'
+              message: resaleFailed ? 'Could not confirm the latest estimate' : 'Checking release status…'
             };
           }
         }
       }
       if (updateEstimates && $('resale-estimates')) {
-        $('resale-estimates').innerHTML = pilot.renderTargets(audit, format);
+        $('resale-estimates').innerHTML = resale.renderTargets(audit, format);
       } else {
-        body.innerHTML = pilot.render({...pilotSnapshot, audit}, format) + '<div id="resale-feedback"></div>';
+        body.innerHTML = resale.render({...resaleSnapshot, audit}, format) + '<div id="resale-feedback"></div>';
       }
-      $('resale-feedback').innerHTML = pilotFailed
-        ? '<p class="note resale-load" role="status">Could not refresh Yapral. The dated sales are from the last successful load.</p>' + retry
+      $('resale-feedback').innerHTML = resaleFailed
+        ? '<p class="note resale-load" role="status">Could not refresh ' + name +
+          '. The dated sales are from the last successful load.</p>' + retry
         : '';
-    } else if (pilotFailed) {
+    } else if (resaleFailed) {
       const help = location.protocol === 'file:' ? ' Start the local server to load the evidence.' : '';
-      body.innerHTML = '<p class="note resale-load" role="status">Yapral evidence could not be loaded.' + help + '</p>' + retry;
+      body.innerHTML = '<p class="note resale-load" role="status">' + name + ' evidence could not be loaded.' + help + '</p>' + retry;
     } else {
-      body.innerHTML = '<p class="note resale-load" role="status">Loading Yapral evidence…</p>';
+      body.innerHTML = '<p class="note resale-load" role="status">Loading ' + name + ' evidence…</p>';
     }
   }
 
-  async function loadPilot() {
-    if (pilotRequest || active !== pilot.area.id) return;
-    clearTimeout(pilotRefresh);
+  async function loadResale() {
+    if (resaleRequest || !resaleIds.has(active)) return;
+    const place = byId.get(active);
+    clearTimeout(resaleRefresh);
     const request = new AbortController();
-    const previous = pilotSnapshot?.snapshot_id;
+    const previous = resaleSnapshot?.snapshot_id;
     const timeout = setTimeout(() => request.abort(), 10000);
-    pilotRequest = request;
-    pilotFailed = false;
-    renderPilotBody(Boolean(previous));
+    resaleRequest = request;
+    resaleFailed = false;
+    renderResaleBody(place, Boolean(previous));
     try {
-      const snapshot = await pilot.fetchEvidence(request.signal);
-      if (pilotRequest === request) pilotSnapshot = snapshot;
+      const snapshot = await resale.fetchEvidence(place.id, request.signal);
+      if (resaleRequest === request) resaleSnapshot = snapshot;
     } catch {
-      if (pilotRequest === request) pilotFailed = true;
+      if (resaleRequest === request) resaleFailed = true;
     } finally {
       clearTimeout(timeout);
-      if (pilotRequest === request) {
-        pilotRequest = undefined;
-        renderPilotBody(Boolean(previous && previous === pilotSnapshot?.snapshot_id));
-        if (!pilotFailed && !document.hidden &&
-            ['current_rate', 'resale_12m'].some(key => pilotSnapshot.audit[key].status === 'published')) {
-          pilotRefresh = setTimeout(loadPilot, 60000);
+      if (resaleRequest === request) {
+        resaleRequest = undefined;
+        renderResaleBody(place, Boolean(previous && previous === resaleSnapshot?.snapshot_id));
+        if (!resaleFailed && !document.hidden &&
+            ['current_rate', 'resale_12m'].some(key => resaleSnapshot.audit[key].status === 'published')) {
+          resaleRefresh = setTimeout(loadResale, 60000);
         }
       }
     }
   }
 
-  function leavePilot() {
-    clearTimeout(pilotRefresh);
-    pilotRequest?.abort();
-    pilotRequest = undefined;
-    pilotSnapshot = undefined;
-    pilotFailed = false;
+  function leaveResale() {
+    clearTimeout(resaleRefresh);
+    resaleRequest?.abort();
+    resaleRequest = undefined;
+    resaleSnapshot = undefined;
+    resaleFailed = false;
   }
 
   function renderReport() {
@@ -162,20 +172,21 @@
     });
     controller?.setActive(active);
     if (!place) {
-      $('report-head').innerHTML = '<div class="empty"><span class="dialog-icon" data-icon="locate"></span><h2>No local rate here</h2><p>Select Yapral for registered sale evidence or another marked locality for auction history.</p></div>';
+      $('report-head').innerHTML = '<div class="empty"><span class="dialog-icon" data-icon="locate"></span>' +
+        '<h2>' + escape(emptyMessage || 'No local rate here') + '</h2><p>Select a marked locality or use the list to see its evidence.</p></div>';
       $('report-body').replaceChildren();
       hydrateIcons($('report-head'));
       return;
     }
     const isPinned = pinned === active;
-    if (place.id === pilot.area.id) {
+    if (resaleIds.has(place.id)) {
       $('report-head').innerHTML = '<div class="report-top"><span class="eyebrow"><span data-icon="locate"></span>' +
-        (isPinned ? 'Pinned locality' : 'Resale pilot') + '</span><a class="back-map" href="#map-title">Back to map ↑</a>' +
+        (isPinned ? 'Pinned locality' : 'Resale evidence') + '</span><a class="back-map" href="#map-title">Back to map ↑</a>' +
         '<button type="button" class="pin-toggle" id="pin" aria-label="' + (isPinned ? 'Unpin locality' : 'Pin this locality') +
         '" aria-pressed="' + isPinned + '"><span data-icon="tack"></span></button></div>' +
         '<h2 class="locality-name">' + escape(place.name) + '</h2><p class="location-detail">' + escape(place.areaLabel) +
-        ' · Approximate locality point</p>';
-      renderPilotBody();
+        ' · ' + escape(place.precision) + '</p>';
+      renderResaleBody(place);
       hydrateIcons($('report-head'));
       return;
     }
@@ -193,13 +204,15 @@
 
   function activate(id, pin = false) {
     if (!byId.has(id)) return;
+    locationRequest?.abort();
+    locationRequest = undefined;
     if (pin) pinned = id;
     if (active === id && !pin) return;
     const changed = active !== id;
-    if (changed && active === pilot.area.id) leavePilot();
+    if (changed) leaveResale();
     active = id;
     renderReport();
-    if (changed && id === pilot.area.id) loadPilot();
+    if (changed) loadResale();
   }
   function pick(id) {
     activate(id,true);
@@ -207,11 +220,33 @@
     if (window.matchMedia('(max-width:730px)').matches) document.querySelector('.report').scrollIntoView({block:'start'});
     $('search-results').hidden = true;
   }
-  function clearPoint() {
-    leavePilot();
+  function clearPoint(message = '') {
+    locationRequest?.abort();
+    locationRequest = undefined;
+    leaveResale();
     pinned = null;
     active = null;
+    emptyMessage = message;
     renderReport();
+  }
+
+  async function selectCoordinates(coordinates) {
+    clearPoint();
+    if (!coordinates || !resaleAreas.some(area => area.boundary_version)) return;
+    const request = new AbortController();
+    locationRequest = request;
+    const timeout = setTimeout(() => request.abort(), 10000);
+    try {
+      const result = await resale.locate(coordinates, request.signal);
+      if (locationRequest !== request) return;
+      if (result.status === 'matched') activate(result.areas[0].id, true);
+      if (result.status === 'ambiguous') clearPoint('Several reviewed areas meet here');
+    } catch {
+      if (locationRequest === request) clearPoint('Could not look up this location');
+    } finally {
+      clearTimeout(timeout);
+      if (locationRequest === request) locationRequest = undefined;
+    }
   }
   const events = {
     onPreview(id) { if (id && !pinned) activate(id); },
@@ -221,7 +256,7 @@
         document.querySelector('.report').scrollIntoView({block:'start'});
       }
     },
-    onOutside:clearPoint
+    onOutside:selectCoordinates
   };
   function providerButtons(kind) {
     $('google-toggle').setAttribute('aria-pressed',String(kind==='google'));
@@ -271,15 +306,22 @@
     $(button.id)?.focus({preventScroll:true});
   });
   $('report-body').addEventListener('click', event => {
-    if (event.target.id !== 'retry-pilot') return;
+    if (event.target.id !== 'retry-resale') return;
     $('report-body').focus({preventScroll:true});
-    loadPilot();
+    loadResale();
   });
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) clearTimeout(pilotRefresh);
-    else if (pilotSnapshot) loadPilot();
+    if (document.hidden) clearTimeout(resaleRefresh);
+    else {
+      if (resaleSnapshot) loadResale();
+      loadCoverage();
+    }
   });
-  window.addEventListener('pageshow', event => { if (event.persisted) loadPilot(); });
+  window.addEventListener('pageshow', event => {
+    if (!event.persisted) return;
+    loadResale();
+    loadCoverage();
+  });
 
   function buildCoverage() {
     $('locality-grid').innerHTML = localities.map(place => {
@@ -302,10 +344,12 @@
   }
 
   function showMatches() {
-    const query = $('search').value.trim().toLowerCase();
-    const matches = localities.filter(p=>p.name.toLowerCase().includes(query) || p.areaLabel.toLowerCase().includes(query));
+    const {matches, ambiguity} = resale.search(localities, $('search').value);
+    ambiguousSearch = Boolean(ambiguity);
     $('search-results').innerHTML = matches.length
-      ? matches.map(p=>'<button type="button" data-id="'+escape(p.id)+'">'+escape(p.name)+'</button>').join('')
+      ? (ambiguity ? '<p role="status">' + escape(ambiguity) + '</p>' : '') + matches.map(place =>
+        '<button type="button" data-id="' + escape(place.id) + '">' + escape(place.name) +
+        '<small>' + escape(place.areaLabel) + '</small></button>').join('')
       : '<p>No covered localities match.</p>';
     $('search-results').hidden = false;
   }
@@ -321,7 +365,7 @@
       e.stopPropagation(); $('search').focus(); $('search-results').hidden = true; return;
     }
     const matches = [...$('search-results').querySelectorAll('button')];
-    if (e.key === 'Enter' && e.target === $('search') && !$('search-results').hidden && matches[0]) {
+    if (e.key === 'Enter' && e.target === $('search') && !$('search-results').hidden && matches.length === 1 && !ambiguousSearch) {
       e.preventDefault(); pick(matches[0].dataset.id); $('search').value='';
     }
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
@@ -331,6 +375,35 @@
       const index = options.indexOf(document.activeElement);
       options[Math.min(options.length-1,Math.max(0,index+(e.key==='ArrowDown'?1:-1)))]?.focus();
     }
+  });
+  async function loadCoverage() {
+    const panel = $('resale-comparison');
+    if (location.protocol === 'file:') {
+      panel.textContent = 'Start the local server to load the resale coverage comparison.';
+      return;
+    }
+    if (coverageLoading) return;
+    coverageLoading = true;
+    const request = new AbortController();
+    const timeout = setTimeout(() => request.abort(), 10000);
+    try {
+      const report = await resale.fetchCoverage(request.signal);
+      panel.innerHTML = resale.renderCoverage(report, format);
+    } catch {
+      panel.innerHTML = '<p class="note" role="status">Could not load the coverage comparison.</p>' +
+        '<button type="button" id="retry-coverage" class="primary">Retry comparison</button>';
+    } finally {
+      clearTimeout(timeout);
+      coverageLoading = false;
+    }
+  }
+  $('resale-comparison').addEventListener('click', event => {
+    const button = event.target.closest('button');
+    if (button?.id === 'retry-coverage') loadCoverage();
+    if (!button?.dataset.id) return;
+    pick(button.dataset.id);
+    $('report-body').focus({preventScroll:true});
+    document.querySelector('.report').scrollIntoView({block:'start'});
   });
   document.addEventListener('keydown', event => {
     if (event.key !== 'Escape' || document.querySelector('dialog[open]') || !active) return;
@@ -370,6 +443,7 @@
   hydrateIcons();
   overview();
   renderReport();
-  loadPilot();
+  loadResale();
+  loadCoverage();
   if (configuredKey()) loadGoogle(configuredKey());
 })();

@@ -338,7 +338,8 @@ def history(database):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--database", type=Path, default=resale.DB)
+    parser.add_argument("--database", type=Path)
+    parser.add_argument("--area", choices=resale.AREAS, default=resale.AREA["id"])
     commands = parser.add_subparsers(dest="command", required=True)
     publish_cmd = commands.add_parser("publish", help="Validate and publish a reviewed manifest")
     publish_cmd.add_argument("path", type=Path)
@@ -350,19 +351,20 @@ def main():
     commands.add_parser("status", help="Print the public estimate decisions")
     commands.add_parser("history", help="List the model release and withdrawal events")
     args = parser.parse_args()
+    database = args.database or resale.area_database(resale.DB, args.area)
     try:
         if args.command == "status":
-            print(json.dumps(estimates(args.database)[1], indent=2))
+            print(json.dumps(estimates(database)[1], indent=2))
             return
         if args.command == "history":
-            print(json.dumps(history(args.database), indent=2))
+            print(json.dumps(history(database), indent=2))
             return
         if args.command == "publish":
-            result = publish(args.database, json.loads(args.path.read_text(encoding="utf-8-sig")))
+            result = publish(database, json.loads(args.path.read_text(encoding="utf-8-sig")))
         elif args.command == "withdraw":
-            result = withdraw(args.database, args.target, args.reason)
+            result = withdraw(database, args.target, args.reason)
         else:
-            result = restore(args.database, args.release_id)
+            result = restore(database, args.release_id)
         print(json.dumps(dict(zip(("release_id", "changed"), result))))
     except (OSError, sqlite3.Error, *VALIDATION_ERRORS) as error:
         parser.exit(1, f"Resale release: {error}\n")

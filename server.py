@@ -12,7 +12,7 @@ from urllib.parse import parse_qs, urlsplit
 import auctions
 import resale
 import resale_audit
-import resale_releases
+import resale_coverage
 
 ROOT = Path(__file__).resolve().parent
 HOST = "127.0.0.1"
@@ -29,6 +29,7 @@ ASSETS = {
     "auctions.js": "text/javascript",
     "auctions.css": "text/css",
 }
+AREAS_PATH = "/api/v1/areas"
 
 
 def browser_key():
@@ -65,14 +66,17 @@ class Site(BaseHTTPRequestHandler):
         if path == "/api/v1/auctions" or path.startswith("/api/v1/auctions/"):
             self.serve_auctions(target, send_body)
             return
-        if path == "/api/v1/areas/yapral/evidence":
-            self.serve_resale(send_body)
+        if path == AREAS_PATH:
+            self.send_json(HTTPStatus.OK, resale_coverage.coverage_matrix(database=resale.DB), send_body)
             return
-        if path.startswith("/api/v1/areas/") and path.endswith("/estimates"):
-            identifier = path.removeprefix("/api/v1/areas/").removesuffix("/estimates")
-            if identifier == resale.AREA["id"]:
-                self.serve_resale(send_body, estimates_only=True)
-            elif identifier in resale_audit.AUCTION_AREAS:
+        if path == AREAS_PATH + "/locate":
+            self.serve_location(target.query, send_body)
+            return
+        if path.startswith(AREAS_PATH + "/"):
+            identifier, _, view = path.removeprefix(AREAS_PATH + "/").partition("/")
+            if identifier in resale_coverage.LOCATIONS and view in {"evidence", "estimates"}:
+                self.serve_resale(identifier, send_body, estimates_only=view == "estimates")
+            elif identifier in resale_audit.AUCTION_AREAS and view == "estimates":
                 self.send_json(HTTPStatus.OK, resale_audit.outside_pilot(identifier), send_body)
             else:
                 self.send_json(HTTPStatus.NOT_FOUND, {"error": "Area not found"}, send_body)
@@ -86,7 +90,13 @@ class Site(BaseHTTPRequestHandler):
             if name in {"index.html", "auctions.html"}:
                 placeholder = '<meta name="google-maps-api-key" content="">'
                 configured = f'<meta name="google-maps-api-key" content="{escape(browser_key(), quote=True)}">'
-                payload = payload.decode("utf-8-sig").replace(placeholder, configured, 1).encode("utf-8")
+                html = payload.decode("utf-8-sig").replace(placeholder, configured, 1)
+                if name == "index.html":
+                    points = [resale_coverage.geography(area_id) for area_id in resale_coverage.LOCATIONS]
+                    catalog = json.dumps(points).replace("<", "\\u003c")
+                    marker = '<script type="application/json" id="resale-areas">[]</script>'
+                    html = html.replace(marker, marker.replace("[]", catalog), 1)
+                payload = html.encode("utf-8")
         except OSError:
             self.send_error(HTTPStatus.INTERNAL_SERVER_ERROR)
             return
@@ -159,17 +169,30 @@ class Site(BaseHTTPRequestHandler):
         payload = json.dumps(body, ensure_ascii=False).encode("utf-8")
         self.send_payload(status, "application/json", payload, send_body)
 
-    def serve_resale(self, send_body, *, estimates_only=False):
+    def serve_location(self, query, send_body):
         try:
-            snapshot, audit = resale_releases.estimates(resale.DB)
+            coordinates = parse_qs(query, strict_parsing=True, max_num_fields=2)
+            if set(coordinates) != {"lat", "lng"}:
+                raise ValueError
+            (lat,), (lng,) = coordinates["lat"], coordinates["lng"]
+            result = resale_coverage.locate(float(lat), float(lng))
+        except (ValueError, OverflowError):
+            self.send_json(HTTPStatus.BAD_REQUEST, {"error": "Provide valid latitude and longitude"}, send_body)
+            return
+        self.send_json(HTTPStatus.OK, result, send_body)
+
+    def serve_resale(self, area_id, send_body, *, estimates_only=False):
+        try:
+            snapshot, audit = resale_coverage.area_evidence(area_id, database=resale.DB)
             body = audit if estimates_only else {
-                **snapshot, "audit": audit,
+                **snapshot, "area": audit["area"], "snapshot_id": audit["snapshot_id"], "audit": audit,
                 "current_rate_status": audit["current_rate"]["status"],
                 "forecast_status": audit["resale_12m"]["status"],
             }
             status = HTTPStatus.OK
         except (OSError, sqlite3.Error, ValueError, KeyError, TypeError):
-            body = {"error": "Yapral evidence is temporarily unavailable"}
+            name = resale_coverage.geography(area_id)["name"]
+            body = {"error": f"{name} evidence is temporarily unavailable"}
             status = HTTPStatus.SERVICE_UNAVAILABLE
         self.send_json(status, body, send_body)
 

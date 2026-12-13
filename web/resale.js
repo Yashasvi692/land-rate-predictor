@@ -1,9 +1,9 @@
 (() => {
   'use strict';
 
-  const area = {
+  const fallbackArea = {
     id: 'yapral', name: 'Yapral', areaLabel: 'Alwal mandal · Medchal–Malkajgiri',
-    lat: 17.50305, lng: 78.5408
+    lat: 17.50305, lng: 78.5408, precision: 'Approximate locality point'
   };
   const kinds = {
     sale_deed: 'Registered sale', sale_agreement: 'Agreement with possession',
@@ -12,18 +12,44 @@
   const units = {sq_yd: 'sq yd', sq_ft: 'sq ft', acre: 'acres'};
   const titles = {current_rate: 'Current registered rate', resale_12m: '12-month resale trend'};
 
-  async function fetchEvidence(signal) {
-    const response = await fetch('/api/v1/areas/yapral/evidence', {signal, cache: 'no-store'});
-    if (!response.ok) throw new Error('Yapral evidence is unavailable');
+  async function fetchEvidence(areaId, signal) {
+    const response = await fetch('/api/v1/areas/' + encodeURIComponent(areaId) + '/evidence', {signal, cache: 'no-store'});
+    if (!response.ok) throw new Error('Resale evidence is unavailable');
     const snapshot = await response.json();
     const audit = snapshot.audit;
-    if (snapshot.area?.id !== area.id || audit?.area?.id !== area.id || !snapshot.snapshot_id ||
+    if (snapshot.area?.id !== areaId || audit?.area?.id !== areaId || !snapshot.snapshot_id ||
         audit.snapshot_id !== snapshot.snapshot_id || !Array.isArray(snapshot.observations) ||
         !Array.isArray(audit.summary?.candidate_observation_ids) || !Array.isArray(audit.summary?.observed_quarters) ||
         !audit.coverage?.length || !audit.current_rate?.message || !audit.resale_12m?.message) {
-      throw new Error('Incomplete Yapral snapshot');
+      throw new Error('Incomplete or mismatched resale snapshot');
     }
     return snapshot;
+  }
+
+  async function fetchCoverage(signal) {
+    const response = await fetch('/api/v1/areas', {signal, cache: 'no-store'});
+    if (!response.ok) throw new Error('Resale coverage is unavailable');
+    return response.json();
+  }
+
+  async function locate({lat, lng}, signal) {
+    const query = new URLSearchParams({lat, lng});
+    const response = await fetch('/api/v1/areas/locate?' + query, {signal, cache: 'no-store'});
+    if (!response.ok) throw new Error('Area lookup is unavailable');
+    return response.json();
+  }
+
+  const normalized = value => value.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '')
+    .replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+
+  function search(places, value) {
+    const query = normalized(value);
+    const matches = places.filter(place => {
+      const text = normalized([place.name, place.areaLabel, ...(place.aliases ?? [])].join(' '));
+      return query.split(' ').every(word => text.includes(word));
+    });
+    const ambiguous = matches.find(place => place.ambiguous_aliases?.some(alias => normalized(alias) === query));
+    return {matches, ambiguity: ambiguous?.ambiguity_note};
   }
 
   const displayNumber = value => Number(value).toLocaleString('en-IN', {maximumFractionDigits: 4});
@@ -104,7 +130,7 @@
       '<details class="resale-coverage"><summary>Quarterly coverage</summary>' +
       '<p class="note">Counts show the latest candidate in the review window for each plot or transferred portion. ' +
       'A dash marks an unknown quarter. A complete extract may contain earlier candidate deeds counted under a later quarter.</p>' +
-      '<div class="resale-table" tabindex="0" aria-label="Quarterly Yapral coverage">' +
+      '<div class="resale-table" tabindex="0" aria-label="' + escape('Quarterly ' + snapshot.area.name + ' coverage') + '">' +
       '<table><thead><tr><th scope="col">Quarter</th><th scope="col">Histories</th><th scope="col">Evidence</th></tr></thead><tbody>' +
       rows + '</tbody></table></div></details><div class="section-line"><h3>Candidate resales</h3></div>' +
       (candidates.length
@@ -112,8 +138,32 @@
         : '<p class="note">No candidate deeds in the review window.</p>') +
       '<details class="resale-coverage"><summary>Other reviewed records <span>' +
       supporting.length + '</span></summary>' + supporting.map(card).join('') + '</details>' +
-      '<p class="note">' + link(snapshot.area.locationSource, 'Approximate locality point source') + '</p>';
+      '<p class="note resale-location-links">' + link(snapshot.area.locationSource,
+        snapshot.area.boundary_version ? 'Reviewed boundary source' : 'Approximate locality point source') +
+      (snapshot.area.scope_source && snapshot.area.scope_source !== snapshot.area.locationSource
+        ? ' ' + link(snapshot.area.scope_source, 'Evidence geography source') : '') + '</p>';
   }
 
-  window.yapralResale = {area, fetchEvidence, render, renderTargets};
+  function renderCoverage(report, {escape, formatDate}) {
+    const rows = report.areas.map(item => {
+      const {area, targets, first_quarter: first, last_quarter: last, observed_quarters: observed} = item;
+      const period = first ? escape(first.replace('-', ' ') + ' to ' + last.replace('-', ' ')) : '';
+      const quarters = observed
+        ? observed.length + ' observed · ' + item.unknown_quarters.length + ' unknown<small>' + period + '</small>'
+        : 'Unavailable';
+      const latest = item.latest_candidate_date ? formatDate(item.latest_candidate_date) : '—';
+      const cells = targets.map(target => '<td>' + escape(target.status === 'published' ? 'Published' : target.message) + '</td>');
+      return '<tr><th scope="row"><button type="button" data-id="' + escape(area.id) + '">' + escape(area.name) +
+        '</button><small>' + escape(area.precision) + '</small></th><td>' +
+        escape(item.candidate_histories ?? '—') + '</td><td>' + quarters + '</td><td>' + latest + '</td>' +
+        cells.join('') + '</tr>';
+    }).join('');
+    return '<p class="coverage-note">Vacant residential resale study · Evidence as of ' + formatDate(report.as_of) +
+      '. Sales totals are unavailable for unknown quarters.</p><div class="resale-table coverage-table" tabindex="0" aria-label="Resale coverage by area">' +
+      '<table><thead><tr><th scope="col">Area</th><th scope="col">Candidate histories</th>' +
+      '<th scope="col">Quarterly coverage</th><th scope="col">Latest candidate sale</th>' +
+      '<th scope="col">Current rate</th><th scope="col">12-month trend</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+  }
+
+  window.resalePanel = {fallbackArea, fetchEvidence, fetchCoverage, locate, search, render, renderTargets, renderCoverage};
 })();

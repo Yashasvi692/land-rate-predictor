@@ -12,6 +12,7 @@
   <script defer src="google-map.js"></script>
   <script defer src="resale.js"></script>
   <script defer src="app.js"></script>
+  <script type="application/json" id="resale-areas">[]</script>
 </head>
 <body>
   <header class="topbar"><div class="topinner">
@@ -21,7 +22,7 @@
   </div></header>
   <main id="explorer">
     <div class="breadcrumb"><span>India</span><span aria-hidden="true">/</span><span>Telangana</span><span aria-hidden="true">/</span><strong>Hyderabad</strong></div>
-    <div class="intro"><div><h1>Land rate explorer</h1><p>Explore Yapral’s registered plot sales and historical auction references from Hyderabad.</p></div>
+    <div class="intro"><div><h1>Land rate explorer</h1><p>Explore registered plot sales and historical auction references from Hyderabad.</p></div>
       <div class="datestamp"><span class="stamp-icon" data-icon="calendar"></span><div><small>Latest auction reference</small><b id="last-date">—</b></div></div>
     </div>
     <div class="workspace">
@@ -36,7 +37,7 @@
           <div class="map-tools"><button data-action="zoom-in" title="Zoom in" aria-label="Zoom in"><span data-icon="plus"></span></button><button data-action="zoom-out" title="Zoom out" aria-label="Zoom out"><span data-icon="minus"></span></button><button data-action="fit" title="Fit localities" aria-label="Fit localities"><span data-icon="fit"></span></button></div>
           <span id="schematic-label" class="schematic-label">Schematic map</span>
         </div>
-        <div class="map-foot"><span class="map-hint"><span data-icon="cursor"></span> Hover or focus <i>·</i> Click or tap to pin</span><span class="units">Auction averages · ₹/sq yd</span></div>
+        <div class="map-foot"><span class="map-hint"><span data-icon="cursor"></span> Hover or focus <i>·</i> Click or tap to pin</span><span class="units">Plot rates · ₹/sq yd</span></div>
         <p id="map-message" class="map-message" role="status" hidden></p>
       </section>
       <aside class="report card" aria-label="Locality report">
@@ -44,13 +45,17 @@
         <div id="report-body" tabindex="-1"></div>
       </aside>
     </div>
-    <section class="coverage" aria-labelledby="coverage-heading"><div class="coverage-head"><h2 id="coverage-heading">Covered localities</h2><span id="coverage-count"></span></div>
+    <section class="coverage" aria-labelledby="coverage-heading"><div class="coverage-head"><h2 id="coverage-heading">Mapped localities</h2><span id="coverage-count"></span></div>
       <div class="locality-grid" id="locality-grid"></div>
+    </section>
+    <section class="coverage" aria-labelledby="resale-coverage-heading">
+      <div class="coverage-head"><h2 id="resale-coverage-heading">Resale coverage</h2></div>
+      <div id="resale-comparison" class="card"><p class="note" role="status">Loading coverage comparison…</p></div>
     </section>
   </main>
   <dialog id="method" aria-labelledby="method-heading"><article><div class="dialog-head"><span class="dialog-icon" data-icon="book"></span><button class="icon-button" data-close aria-label="Close methodology"><span data-icon="close"></span></button></div>
     <h2 id="method-heading">How to read the map</h2>
-    <h3>Yapral resale pilot</h3><p>The Yapral marker is an approximate locality point. The panel shows declared consideration, stamp values and dated registration extracts from a reviewed sample. Current-rate and 12-month trend eligibility are assessed independently. A missing quarter can reflect missing coverage in the records.</p>
+    <h3>Registered resale evidence</h3><p>The resale markers show approximate locality points. The panel gives dated registration extracts, declared consideration and stamp values. Check the coverage comparison for the current-rate and 12-month trend decisions.</p>
     <h3>Latest auction reference</h3><p>For auction history, each pin represents a named plotted development. The figure is the latest average winning bid in our sources, expressed in rupees per square yard. Individual resales can differ, and a winning bid can be cancelled before payment. The listed asking rate, where available, is the average advertised plot price for the stated quarter. Square-foot rates are multiplied by nine to express them per square yard.</p>
     <h3>Coverage and planning evidence</h3><p>Open Evidence for dated price sources and local planning context. Layout and infrastructure references help interpret each location. Auction history connects reported averages for the dates shown.</p>
   </article></dialog>

@@ -44,4 +44,4 @@ python -B resale_audit.py --compare --as-of 2026-12-13
 python -B -m unittest discover -s tests -p 'test_phase5.py' -v
 ```
 
-The comparison reads the three checked-in samples, reports each snapshot ID and uses the common observation window. Ameenapur remains an audit area. [Reviewed CSV](../data/ameenapur-sales.csv) · [Phase 5 tests](../tests/test_phase5.py)
+The comparison reads the three checked-in samples, reports each snapshot ID and uses the common observation window. The explorer now shows Ameenapur as a source-linked evidence area with both price estimates withheld. [Reviewed CSV](../data/ameenapur-sales.csv) · [Phase 5 delivery](./FUTURE_PHASES.md#phase-5-delivery)

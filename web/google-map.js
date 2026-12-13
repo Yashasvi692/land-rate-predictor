@@ -134,7 +134,7 @@
       point.setMap(map);
     }
 
-    const outside = map.addListener('click', () => events.onOutside?.());
+    const outside = map.addListener('click', event => events.onOutside?.(event.latLng?.toJSON()));
     function reset() {
       if (points.size > 1) map.fitBounds(bounds, 48);
       else {

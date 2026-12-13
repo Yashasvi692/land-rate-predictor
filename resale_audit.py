@@ -13,22 +13,10 @@ import resale
 
 IST = timezone(timedelta(hours=5, minutes=30), "IST")
 LAND_CLASS = "vacant_residential_resale"
-VAMPUGUDA = {
-    "id": "kapra-vampuguda", "name": "Kapra/Vampuguda",
-    "areaLabel": "Vampuguda locality · Kapra mandal · Medchal–Malkajgiri",
-    "precision": "Locality matched through deed references",
-    "locationSource": "https://medchal-malkajgiri.telangana.gov.in/village-panchayats/",
-}
-AMEENAPUR = {
-    "id": "ameenapur", "name": "Ameenapur",
-    "areaLabel": "Ameenapur revenue village · Ameenapur mandal · Sangareddy",
-    "precision": "Revenue village matched through deed references",
-    "locationSource": "https://www.hmda.gov.in/wp-content/uploads/2020/07/Stray-Bits-Layout-02-11-2026.pdf#page=8",
-}
 REVIEWED_SEEDS = {
     resale.AREA["id"]: (resale.AREA, resale.SEED),
-    VAMPUGUDA["id"]: (VAMPUGUDA, resale.ROOT / "data" / "kapra-vampuguda-sales.csv"),
-    AMEENAPUR["id"]: (AMEENAPUR, resale.ROOT / "data" / "ameenapur-sales.csv"),
+    "kapra-vampuguda": (resale.AREAS["kapra-vampuguda"], resale.ROOT / "data" / "kapra-vampuguda-sales.csv"),
+    "ameenapur": (resale.AREAS["ameenapur"], resale.ROOT / "data" / "ameenapur-sales.csv"),
 }
 # The three historical auction locations shown by the explorer also have known area IDs.
 AUCTION_AREAS = {

@@ -21,7 +21,7 @@ jobs:
       - name: Run phase acceptance tests
         run: python -B -m unittest discover -s tests -p 'test_phase*.py' -v
       - name: Run the map panel tests
-        run: node --test tests/test_phase4_panel.js
+        run: node --test tests/test_phase4_panel.js tests/test_phase5_map.js
       - name: Check browser scripts
         run: |
           for file in web/*.js; do

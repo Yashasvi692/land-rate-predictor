@@ -4,7 +4,9 @@
 
   const NS = 'http://www.w3.org/2000/svg';
   const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
-  const project = (lng, lat) => ({ x: (lng - 78.05) * 2600, y: (17.66 - lat) * 2700 });
+  const origin = {lng: 78.05, lat: 17.66};
+  const scalePerDegree = {lng: 2600, lat: 2700};
+  const project = (lng, lat) => ({ x: (lng - origin.lng) * scalePerDegree.lng, y: (origin.lat - lat) * scalePerDegree.lat });
 
   function node(tag, attributes = {}, parent) {
     const result = document.createElementNS(NS, tag);
@@ -382,7 +384,16 @@
     root.addEventListener('pointerup', stopDrag);
     root.addEventListener('pointercancel', stopDrag);
     root.addEventListener('lostpointercapture', stopDrag);
-    root.addEventListener('click', () => { if (!skipClick) onOutside?.(); skipClick = false; });
+    root.addEventListener('click', e => {
+      if (!skipClick && onOutside) {
+        const rect = root.getBoundingClientRect();
+        const scale = fitScale * zoomFactor;
+        const x = center.x + (e.clientX - rect.left - width / 2) / scale;
+        const y = center.y + (e.clientY - rect.top - height / 2) / scale;
+        onOutside({lng: origin.lng + x / scalePerDegree.lng, lat: origin.lat - y / scalePerDegree.lat});
+      }
+      skipClick = false;
+    });
     root.addEventListener('wheel', e => {
       e.preventDefault();
       const rect = root.getBoundingClientRect();

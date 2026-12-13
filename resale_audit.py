@@ -19,9 +19,16 @@ VAMPUGUDA = {
     "precision": "Locality matched through deed references",
     "locationSource": "https://medchal-malkajgiri.telangana.gov.in/village-panchayats/",
 }
+AMEENAPUR = {
+    "id": "ameenapur", "name": "Ameenapur",
+    "areaLabel": "Ameenapur revenue village · Ameenapur mandal · Sangareddy",
+    "precision": "Revenue village matched through deed references",
+    "locationSource": "https://www.hmda.gov.in/wp-content/uploads/2020/07/Stray-Bits-Layout-02-11-2026.pdf#page=8",
+}
 REVIEWED_SEEDS = {
     resale.AREA["id"]: (resale.AREA, resale.SEED),
     VAMPUGUDA["id"]: (VAMPUGUDA, resale.ROOT / "data" / "kapra-vampuguda-sales.csv"),
+    AMEENAPUR["id"]: (AMEENAPUR, resale.ROOT / "data" / "ameenapur-sales.csv"),
 }
 # The three historical auction locations shown by the explorer also have known area IDs.
 AUCTION_AREAS = {
@@ -228,23 +235,62 @@ def positive_decimal(value):
     return amount
 
 
+def seed_snapshot(area_id):
+    area, path = REVIEWED_SEEDS[area_id]
+    return resale.build_snapshot(path, resale.SEED_END, area=area)
+
+
+def compare_seeds(*, as_of=None):
+    """Compare the checked-in samples over the same completed-quarter window."""
+    as_of = as_of or market_date()
+    fields = (
+        "records_reviewed", "candidate_histories", "confirmed_vacant_candidates",
+        "unverified_vacancy", "latest_candidate_date", "observed_quarters",
+        "candidate_year_windows", "disjoint_candidate_year_windows", "deed_model_reuse",
+    )
+    areas = []
+    for area_id in REVIEWED_SEEDS:
+        audit = audit_snapshot(seed_snapshot(area_id), as_of=as_of)
+        summary = audit["summary"]
+        states = Counter(row["state"] for row in audit["coverage"])
+        areas.append({
+            "area_id": area_id, "name": audit["area"]["name"], "snapshot_id": audit["snapshot_id"],
+            **{field: summary[field] for field in fields},
+            "observed_quarter_count": len(summary["observed_quarters"]),
+            "unknown_quarters": states["unknown"],
+            "complete_extract_quarters": states["complete"] + states["verified_no_candidates"],
+            "current_rate": {key: audit["current_rate"][key] for key in ("status", "reason", "comparable_count")},
+            "resale_12m": {key: audit["resale_12m"][key] for key in ("status", "reason", "comparable_count")},
+        })
+    return {
+        "as_of": as_of.isoformat(), "land_class": LAND_CLASS, "first_quarter": resale.START,
+        "last_quarter": resale.SEED_END, "quarter_count": len(resale.quarters(resale.SEED_END, as_of=as_of)),
+        "areas": areas,
+    }
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     dataset = parser.add_mutually_exclusive_group()
     dataset.add_argument("--database", type=Path, help="Audit this active SQLite snapshot instead of a checked-in seed")
     dataset.add_argument("--area", choices=REVIEWED_SEEDS, help="Select a checked-in audit area (default: yapral)")
+    dataset.add_argument("--compare", action="store_true", help="Compare all checked-in samples over the common window")
     parser.add_argument("--as-of", type=date.fromisoformat, default=market_date(), help="Audit date in YYYY-MM-DD")
     parser.add_argument("--aggregates", type=Path, help="Review a single prepared official quarterly series")
     args = parser.parse_args()
+    if args.compare and args.aggregates:
+        parser.error("--aggregates requires a single audited area")
     try:
-        if args.database:
-            snapshot = resale.read_snapshot(args.database)
+        if args.compare:
+            report = compare_seeds(as_of=args.as_of)
         else:
-            area, path = REVIEWED_SEEDS[args.area or resale.AREA["id"]]
-            snapshot = resale.build_snapshot(path, resale.SEED_END, area=area)
-        report = audit_snapshot(snapshot, as_of=args.as_of)
-        if args.aggregates:
-            report["aggregate_review"] = audit_aggregate(args.aggregates, as_of=args.as_of, area_id=snapshot["area"]["id"])
+            snapshot = (resale.read_snapshot(args.database) if args.database
+                        else seed_snapshot(args.area or resale.AREA["id"]))
+            report = audit_snapshot(snapshot, as_of=args.as_of)
+            if args.aggregates:
+                report["aggregate_review"] = audit_aggregate(
+                    args.aggregates, as_of=args.as_of, area_id=snapshot["area"]["id"],
+                )
     except (OSError, sqlite3.Error, ValueError, TypeError, KeyError, AttributeError) as error:
         parser.exit(1, f"Resale audit: {error}\n")
     print(json.dumps(report, ensure_ascii=True, indent=2))

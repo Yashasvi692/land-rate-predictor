@@ -24,3 +24,5 @@ Run `python -B resale_audit.py --as-of 2026-12-13` to reproduce the [Phase 4 Yap
 Run `python -B resale_audit.py --area kapra-vampuguda --as-of 2026-12-13` to reproduce the [Kapra/Vampuguda audit](docs/KAPRA_VAMPUGUDA_RESALE_AUDIT.md).
 
 Run `python -B resale_releases.py status` to inspect the decisions from the local evidence store. The [Phase 4 runbook](docs/PHASE_4_RELEASE_AND_RESEARCH.md) covers model release controls and the local auction research recorder.
+
+Run `python -B resale_audit.py --area ameenapur --as-of 2026-12-13` for the [Phase 5 Ameenapur audit](docs/AMEENAPUR_RESALE_AUDIT.md). Use `--compare` in place of `--area ameenapur` to compare it with Yapral and Kapra/Vampuguda.

@@ -10,6 +10,8 @@ The original roadmap grouped expansion and operations in Phase 5. This plan give
 
 ## Phase 5 · Geographic replication
 
+The [Ameenapur comparison](./AMEENAPUR_RESALE_AUDIT.md) records the first western market audit and compares its reviewed coverage with Yapral and Kapra/Vampuguda.
+
 1. **Audit the adjacent market.** Start with Kapra, using Vampuguda as the first lead. Confirm which revenue village and layouts its records identify. Then select a western market using the same free-access, reuse, vacancy and time-coverage criteria. Ameenapur is a candidate. Record the reason for the selection and whether each area lies inside the versioned core or in the wider region. If Yapral is still sparse, an independently eligible area can become the first resale pilot.
 2. **Control geography and plot mix.** Version village/layout boundaries, intersections with wards, land-use mask and geometry precision. Deduplicate cross-boundary records. Use the same target and size bands in a transfer test. Expand from vacant residential resales to another class only when its ownership interest, unit, labels and validation cohort are defined.
 3. **Test transfer.** Freeze the training areas and latest test periods before evaluating the candidate geography. Compare the transferred model with local simple baselines on the same later sales. Apply Phase 4’s freshness, sample, accuracy and range criteria separately to current rates and 12-month trends. Record why a model was enabled, limited to a narrower class or withheld. A local model fitted after examining a holdout needs a new untouched test period.

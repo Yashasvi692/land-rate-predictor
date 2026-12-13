@@ -90,7 +90,7 @@ def parse_row(row):
     ):
         raise ValueError("A candidate needs a non-improved sale deed, positive extent and consideration")
     rate = None
-    if row["price_kind"] == "sale_deed" and area and consideration:
+    if row["price_kind"] == "sale_deed" and row["vacancy"] != "improved" and area and consideration:
         rate = str((consideration / (area * SQ_YD_FACTORS[row["area_unit"]])).quantize(
             Decimal("0.01"), rounding=ROUND_HALF_UP
         ))
